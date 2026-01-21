@@ -8,7 +8,7 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
-  register(payload: { username: string; password: string; fullName: string }) {
+  register(payload: { username: string; password: string; fullName: string, email: string }) {
     return this.http.post(`${this.base}/api/auth/register`, payload);
   }
 

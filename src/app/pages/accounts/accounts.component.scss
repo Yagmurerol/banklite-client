@@ -407,4 +407,44 @@
     place-items: center;
     box-shadow: 0 14px 30px rgba(99, 102, 241, 0.22);
   }
+  .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  z-index: 1000;
+}
+
+.modal {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 24px));
+  background: rgba(30, 35, 60, 0.95);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 18px;
+  padding: 14px;
+  z-index: 1001;
+  backdrop-filter: blur(10px);
+}
+
+.modal-title {
+  font-weight: 800;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.modal-sub {
+  opacity: .8;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
 }

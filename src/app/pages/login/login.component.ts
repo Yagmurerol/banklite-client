@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { finalize, timeout } from 'rxjs/operators';
 import { AuthService } from '../../core/auth.service';
 
 @Component({
@@ -20,19 +21,38 @@ export class LoginComponent {
   constructor(private auth: AuthService, private router: Router) {}
 
   submit() {
+    if (this.loading) return;
+
     this.error = '';
     this.loading = true;
 
-    this.auth.login({ username: this.username, password: this.password }).subscribe({
-      next: (res: any) => {
-        this.auth.setToken(res.token);
-        this.loading = false;
-        this.router.navigateByUrl('/accounts');
-      },
-      error: (err: any) => {
-        this.loading = false;
-        this.error = err?.error || 'Login failed';
-      }
-    });
+    this.auth
+      .login({ username: this.username, password: this.password })
+      .pipe(
+        timeout(8000), // 8 saniyede cevap gelmezse hata ver
+        finalize(() => {
+          this.loading = false; // ✅ next/error hangisi olursa olsun kapanır
+        })
+      )
+      .subscribe({
+        next: (res: any) => {
+          // token alanı farklıysa: res?.token ?? res?.accessToken
+          const token = res?.token ?? res?.accessToken;
+          if (!token) {
+            this.error = 'Token gelmedi (API response kontrol et).';
+            return;
+          }
+
+          this.auth.setToken(token);
+          this.router.navigateByUrl('/accounts');
+        },
+        error: (err: any) => {
+          this.error =
+            err?.error?.message ||
+            err?.error ||
+            err?.message ||
+            'Login failed';
+        }
+      });
   }
 }

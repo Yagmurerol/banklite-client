@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { AccountsService } from '../../core/accounts.service';
 
 type Account = {
   id: number;
-  name: string;       // Vadesiz TL / Vadesiz USD vs
+  name: string; // Vadesiz TL / Vadesiz USD vs
   iban: string;
   currency: 'TRY' | 'USD' | 'EUR';
   balance: number;
@@ -19,6 +20,18 @@ type LastTx = {
   currency: 'TL' | 'USD' | 'EUR';
 };
 
+// API'den gelen Account modeli (senin .NET tarafına göre)
+type ApiAccount = {
+  id: number;
+  userId: number;
+  iban: string;
+  balance: number;
+  currency: 'TRY' | 'USD' | 'EUR';
+  isClosed: boolean;
+  createdAt: string; // ISO
+  closedAt?: string | null;
+};
+
 @Component({
   selector: 'app-accounts',
   standalone: true,
@@ -26,54 +39,70 @@ type LastTx = {
   templateUrl: './accounts.component.html',
   styleUrls: ['./accounts.component.scss'],
 })
-export class AccountsComponent {
-  // API gelince doldurursun
-  accounts: Account[] = [
-    {
-      id: 1,
-      name: 'Vadesiz TL',
-      iban: 'TR12 0006 4000 0001 2345 6789 01',
-      currency: 'TRY',
-      balance: 12540.75,
-      isActive: true,
-    },
-    {
-      id: 2,
-      name: 'Vadesiz USD',
-      iban: 'TR34 0006 4000 0009 8765 4321 00',
-      currency: 'USD',
-      balance: 820.1,
-      isActive: true,
-    },
-    {
-      id: 3,
-      name: 'Eski Hesap',
-      iban: 'TR90 0006 4000 0000 1111 2222 33',
-      currency: 'TRY',
-      balance: 0,
-      isActive: false,
-    },
-  ];
+export class AccountsComponent implements OnInit {
+  loading = false;
+  error = '';
 
-  // ✅ Son hareketler (demo) - istersen sonra API'ye bağlarız
+  currencyModal = false;
+
+  accounts: Account[] = [];
+
   lastTx: LastTx[] = [
     { title: 'Market / POS', date: 'Bugün 14:10', amount: -240, currency: 'TL' },
     { title: 'Havale Geldi', date: 'Dün 09:22', amount: 1250, currency: 'TL' },
     { title: 'EFT Çıktı', date: '12.01.2026 16:40', amount: -500, currency: 'TL' },
   ];
 
-  // güvenli başlangıç: ilk aktif hesap varsa onu seç
-  selectedId = this.accounts.find(a => a.isActive)?.id ?? this.accounts[0]?.id ?? 0;
-
+  selectedId = 0;
   showIban = false;
 
-  // demo: son işlem/dekont (gerçekte transfer tamamlanınca set edilir)
   lastTransferId: number | null = 101;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private accSvc: AccountsService) {}
+
+  ngOnInit() {
+    this.loadAccounts();
+  }
+
+  notReady(name: string) {
+    alert(`${name} sayfası henüz yok (demo).`);
+  }
 
   get selected(): Account | undefined {
     return this.accounts.find(a => a.id === this.selectedId);
+  }
+
+  back() {
+    this.router.navigateByUrl('/login');
+  }
+
+  onAccountChange(event: Event) {
+    const select = event.target as HTMLSelectElement;
+    const id = Number(select.value);
+    this.selectAccount(id);
+  }
+
+  selectAccount(id: number) {
+    this.selectedId = id;
+
+    const acc = this.accounts.find(a => a.id === this.selectedId);
+    if (acc && !acc.isActive) {
+      alert('Bu hesap kapalı. Aktif bir hesap seç.');
+      const nextActive = this.accounts.find(x => x.isActive);
+      this.selectedId = nextActive?.id ?? (this.accounts[0]?.id ?? 0);
+    }
+  }
+
+  refresh() {
+    this.loadAccounts();
+  }
+
+  openNewMenu() {
+    this.currencyModal = true;
+  }
+
+  closeNewMenu() {
+    this.currencyModal = false;
   }
 
   formatMoney(amount: number, currency: Account['currency']) {
@@ -98,9 +127,60 @@ export class AccountsComponent {
     }
   }
 
-  // ---- aksiyonlar (şimdilik demo) ----
-  openDemandAccount() {
-    alert('Vadesiz hesap açma (API bağlanacak).');
+  // ------- API bağlanan kısım -------
+  private loadAccounts() {
+    this.loading = true;
+    this.error = '';
+
+    this.accSvc.myAccounts().subscribe({
+      next: (apiAccounts) => {
+        this.accounts = (apiAccounts ?? []).map(a => this.mapApiAccount(a));
+        this.loading = false;
+
+        const nextActive = this.accounts.find(x => x.isActive);
+        this.selectedId = nextActive?.id ?? (this.accounts[0]?.id ?? 0);
+      },
+      error: (err) => {
+        this.loading = false;
+        this.error = err?.error || 'Hesaplar alınamadı';
+      },
+    });
+  }
+
+  private mapApiAccount(a: ApiAccount): Account {
+    const isActive = !a.isClosed;
+
+    const title = a.currency === 'TRY' ? 'TL' : a.currency;
+    const name = isActive ? `Vadesiz ${title}` : `Kapalı Hesap (${title})`;
+
+    return {
+      id: a.id,
+      name,
+      iban: a.iban,
+      currency: a.currency,
+      balance: a.balance,
+      isActive,
+    };
+  }
+
+  // ✅ FIX: currency parametresine varsayılan değer verdik
+  // Böylece HTML'de openDemandAccount() çağrısı da çalışır.
+  openDemandAccount(currency: 'TRY' | 'USD' | 'EUR' = 'TRY') {
+    this.loading = true;
+    this.error = '';
+    this.currencyModal = false;
+
+    this.accSvc.openAccount(currency).subscribe({
+      next: () => {
+        this.loading = false;
+        alert(`Vadesiz ${currency === 'TRY' ? 'TL' : currency} hesabı açıldı ✅`);
+        this.loadAccounts();
+      },
+      error: (err) => {
+        this.loading = false;
+        alert(err?.error || 'Hesap açılamadı');
+      },
+    });
   }
 
   closeAccount(acc: Account) {
@@ -109,29 +189,28 @@ export class AccountsComponent {
     const ok = confirm(`${acc.name} hesabını kapatmak istiyor musun?`);
     if (!ok) return;
 
-    // demo kapatma
-    acc.isActive = false;
+    this.loading = true;
+    this.error = '';
 
-    // seçili hesap kapandıysa, aktif bir hesaba geç
-    if (this.selectedId === acc.id) {
-      const nextActive = this.accounts.find(a => a.isActive);
-      this.selectedId = nextActive?.id ?? (this.accounts[0]?.id ?? 0);
-    }
-
-    alert('Hesap kapatıldı (demo).');
+    this.accSvc.closeAccount(acc.id).subscribe({
+      next: () => {
+        this.loading = false;
+        alert('Hesap kapatıldı ✅');
+        this.loadAccounts();
+      },
+      error: (err) => {
+        this.loading = false;
+        alert(err?.error || 'Hesap kapatılamadı');
+      },
+    });
   }
 
-  /**
-   * Accounts ekranından Transfer ekranına git:
-   * /transfer?type=eft|havale&from=<selectedId>
-   */
   goTransfer(type: 'havale' | 'eft') {
     if (!this.selectedId) {
       alert('Önce bir hesap seçmelisin.');
       return;
     }
 
-    // ✅ seçili hesap kapalıysa transferi engelle
     const acc = this.accounts.find(a => a.id === this.selectedId);
     if (acc && !acc.isActive) {
       alert('Seçili hesap kapalı. Lütfen aktif bir hesap seç.');
@@ -139,11 +218,10 @@ export class AccountsComponent {
     }
 
     this.router.navigate(['/transfer'], {
-      queryParams: { type, from: this.selectedId }
+      queryParams: { type, from: this.selectedId },
     });
   }
 
-  // İstersen hesap kartının içinden direkt o hesaptan transfer başlatmak için:
   goTransferFrom(type: 'havale' | 'eft', fromId: number) {
     const acc = this.accounts.find(a => a.id === fromId);
     if (acc && !acc.isActive) {
@@ -152,7 +230,7 @@ export class AccountsComponent {
     }
 
     this.router.navigate(['/transfer'], {
-      queryParams: { type, from: fromId }
+      queryParams: { type, from: fromId },
     });
   }
 
