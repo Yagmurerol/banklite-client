@@ -1,0 +1,264 @@
+.receipt-page {
+  min-height: 100vh;
+  padding: 18px;
+
+  background:
+    radial-gradient(700px 450px at 15% 25%, rgba(80, 120, 255, .22), transparent 60%),
+    radial-gradient(650px 420px at 80% 35%, rgba(0, 180, 220, .14), transparent 55%),
+    linear-gradient(135deg, #050b1f, #0a1635 35%, #05091a);
+
+  color: #eef3ff;
+}
+
+/* Üst aksiyonlar */
+.actions {
+  width: min(820px, 100%);
+  margin: 0 auto 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  .right { display: flex; gap: 10px; }
+}
+
+/* Kağıt alanı (cam + border) */
+.paper {
+  width: min(820px, 100%);
+  margin: 0 auto;
+
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(160, 180, 255, .18);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 24px 60px rgba(0,0,0,.45);
+
+  padding: 18px 18px 14px;
+  border-radius: 16px;
+}
+
+/* Header */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 10px;
+}
+
+.logo {
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: .2px;
+  color: #eef3ff;
+}
+
+/* Kanal etiketi */
+.channel {
+  background: rgba(255,255,255,0.08);
+  color: #9dbbff;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid rgba(160, 180, 255, .22);
+}
+
+/* Üst bar */
+.bar {
+  margin-top: 6px;
+
+  background: linear-gradient(90deg, #5f9cff, #6f7cff);
+  color: #050b1f;
+  font-weight: 900;
+  text-align: center;
+  padding: 8px 10px;
+  letter-spacing: .6px;
+  border-radius: 10px;
+}
+
+/* Başlık */
+.block-title {
+  margin-top: 10px;
+  font-weight: 900;
+  font-size: 12px;
+  color: #eef3ff;
+
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(160, 180, 255, .18);
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+/* Table */
+.table {
+  border: 1px solid rgba(160, 180, 255, .18);
+  border-top: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.04);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 140px 1fr 140px 1fr;
+  border-top: 1px solid rgba(160, 180, 255, .12);
+
+  &.wide {
+    grid-template-columns: 140px 1fr;
+  }
+}
+
+.cell {
+  padding: 9px 10px;
+  font-size: 12px;
+}
+
+.key {
+  background: rgba(255,255,255,0.03);
+  font-weight: 900;
+  color: #eaf0ff;
+}
+
+.val {
+  color: #eef3ff;
+}
+
+/* Açıklama */
+.desc {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid rgba(160, 180, 255, .18);
+  background: rgba(10, 18, 42, 0.55);
+  font-size: 12px;
+  line-height: 1.45;
+  border-radius: 12px;
+}
+
+/* Footer */
+.footer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(160, 180, 255, .18);
+  font-size: 11px;
+  color: rgba(234, 240, 255, .9);
+  line-height: 1.45;
+
+  .legal {
+    margin-top: 10px;
+    font-size: 10px;
+    color: rgba(234, 240, 255, .75);
+    text-align: center;
+  }
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-weight: 800;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(160, 180, 255, .18);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+/* Loading / Error */
+.loading {
+  padding: 14px 10px;
+  font-size: 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(160, 180, 255, .18);
+  border-radius: 10px;
+}
+
+.error {
+  margin-top: 10px;
+  border: 1px solid rgba(255, 90, 90, .35);
+  background: rgba(255, 90, 90, .14);
+  padding: 12px;
+  border-radius: 10px;
+  color: #ffd6d6;
+
+  .err-title { font-weight: 900; }
+  .err-sub { margin-top: 6px; font-size: 12px; }
+}
+
+/* Buttons */
+.btn {
+  height: 38px;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-weight: 900;
+  border: 1px solid rgba(160, 180, 255, .22);
+  cursor: pointer;
+
+  background: rgba(255,255,255,0.06);
+  color: #eef3ff;
+
+  &:hover {
+    background: rgba(255,255,255,0.08);
+  }
+}
+
+.primary {
+  border: 0;
+  background: linear-gradient(90deg, #5f9cff, #6f7cff);
+  color: #050b1f;
+  box-shadow: 0 14px 30px rgba(0,0,0,.25);
+}
+
+.ghost {
+  background: rgba(255,255,255,0.05);
+}
+
+.btn:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+/* PRINT – resmi beyaz dekont */
+@media print {
+  .no-print { display: none !important; }
+
+  .receipt-page {
+    background: #fff !important;
+    color: #111 !important;
+    padding: 0 !important;
+  }
+
+  .paper {
+    width: auto;
+    margin: 0;
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+  }
+
+  .bar {
+    background: #f2f2f2 !important;
+    color: #111 !important;
+  }
+
+  .block-title,
+  .table,
+  .desc {
+    background: #fff !important;
+    border-color: #ddd !important;
+    color: #111 !important;
+  }
+
+  .key {
+    background: #fafafa !important;
+    color: #111 !important;
+  }
+
+  .mono {
+    background: #f6f6f6 !important;
+    border-color: #ddd !important;
+    color: #111 !important;
+  }
+}
+
+/* A4 */
+@page {
+  size: A4;
+  margin: 12mm;
+}

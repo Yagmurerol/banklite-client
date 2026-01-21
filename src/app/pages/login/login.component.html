@@ -1,0 +1,56 @@
+<div class="login-page">
+  <div class="shell">
+
+    <!-- SOL: Login kart -->
+    <div class="card">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🏦</div>
+        <div class="brand-text">
+          <div class="title">BankLite</div>
+          <div class="sub">Secure Sign In</div>
+        </div>
+      </div>
+
+      <div *ngIf="error" class="alert">{{ error }}</div>
+
+      <label class="field">
+        <span>Customer ID</span>
+        <input [(ngModel)]="username" name="username" placeholder="Enter your Customer ID" maxlength="7"/>
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input [(ngModel)]="password" name="password" type="password" placeholder="Enter your password" maxlength="7" />
+      </label>
+
+      <button class="btn" (click)="submit()" [disabled]="loading">
+        {{ loading ? 'Signing in...' : 'Login' }}
+      </button>
+
+      <div class="links">
+        <a routerLink="/register">Create account</a>
+
+        <!-- ✅ Burayı değiştirdim -->
+        <a routerLink="/forgot-password">Forgot password?</a>
+      </div>
+    </div>
+
+    <!-- SAĞ: Görsel/ikon alanı -->
+    <div class="hero">
+      <div class="hero-ring"></div>
+      <div class="hero-content">
+        <div class="hero-title">Welcome</div>
+        <div class="hero-sub">Simple • Secure • Innovative</div>
+
+        <div class="big-icon">
+          <div class="bank-badge">BANK</div>
+        </div>
+
+        <div class="chips">
+          <span>₺</span><span>€</span><span>$</span><span>£</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

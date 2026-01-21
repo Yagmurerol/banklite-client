@@ -1,0 +1,231 @@
+.page {
+  min-height: 100vh;
+  padding-bottom: 20px;
+  color: #eef3ff;
+
+  background:
+    radial-gradient(700px 450px at 15% 25%, rgba(80, 120, 255, .22), transparent 60%),
+    radial-gradient(650px 420px at 80% 35%, rgba(0, 180, 220, .14), transparent 55%),
+    linear-gradient(135deg, #050b1f, #0a1635 35%, #05091a);
+}
+
+/* TOP BAR */
+.top {
+  height: 56px;
+  display: grid;
+  grid-template-columns: 90px 1fr 40px;
+  align-items: center;
+  padding: 0 10px;
+
+  background: rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(160,180,255,.18);
+  backdrop-filter: blur(12px);
+
+  .t {
+    text-align: center;
+    font-weight: 900;
+    color: #eaf0ff;
+    letter-spacing: .2px;
+  }
+}
+
+/* BANNER */
+.banner {
+  margin: 10px auto 0;
+  width: min(560px, 100%);
+
+  background: linear-gradient(90deg, #5f9cff, #6f7cff);
+  padding: 12px 14px;
+  color: #050b1f;
+  font-weight: 900;
+  text-align: center;
+  border-radius: 10px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.25);
+}
+
+/* CARD */
+.card {
+  width: min(560px, 100%);
+  margin: 14px auto 0;
+
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(160,180,255,.18);
+  border-radius: 14px;
+  padding: 16px;
+
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 45px rgba(0,0,0,.35);
+}
+
+/* SEPARATOR */
+.sep {
+  height: 1px;
+  background: rgba(255,255,255,0.12);
+  margin: 12px 0;
+}
+
+/* LABEL ROW */
+.label-row {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .label {
+    font-weight: 900;
+    color: #eaf0ff;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .q {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(160,180,255,.18);
+    color: #bcd3ff;
+    font-size: 12px;
+  }
+
+  .link {
+    border: 0;
+    background: transparent;
+    color: #bcd3ff;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 10px;
+
+    &:hover {
+      background: rgba(255,255,255,0.06);
+    }
+  }
+}
+
+/* INPUTS */
+.input {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(160,180,255,.22);
+  padding: 0 12px;
+  outline: none;
+  margin-top: 6px;
+
+  background: rgba(10, 18, 42, 0.55);
+  color: #eef3ff;
+
+  &::placeholder {
+    color: rgba(234,240,255,.45);
+  }
+
+  &:focus {
+    border-color: rgba(120,160,255,.75);
+    box-shadow: 0 0 0 4px rgba(120,160,255,.18);
+  }
+}
+
+/* TEXTAREA */
+.area {
+  height: 96px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+/* MONEY ROW */
+.money {
+  display: grid;
+  grid-template-columns: 1fr 64px;
+  gap: 10px;
+  align-items: center;
+
+  .cur {
+    height: 44px;
+    border-radius: 10px;
+    border: 1px solid rgba(160,180,255,.22);
+    display: grid;
+    place-items: center;
+
+    font-weight: 900;
+    color: #bcd3ff;
+    margin-top: 6px;
+
+    background: rgba(255,255,255,0.06);
+  }
+}
+
+/* BUTTONS */
+.btn {
+  width: 100%;
+  height: 46px;
+  border: 0;
+  border-radius: 12px;
+  margin-top: 12px;
+  font-weight: 900;
+  cursor: pointer;
+
+  background: linear-gradient(90deg, #5f9cff, #6f7cff);
+  color: #050b1f;
+
+  box-shadow: 0 10px 22px rgba(0,0,0,.25);
+
+  &:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: .7;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+/* GREEN CONFIRM */
+.green {
+  background: linear-gradient(90deg, #86efac, #4ade80);
+  color: #052013;
+}
+
+/* ALERTS */
+.alert {
+  margin-top: 12px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-weight: 800;
+  font-size: 13px;
+
+  &.error {
+    background: rgba(255, 90, 90, .14);
+    border: 1px solid rgba(255, 90, 90, .35);
+    color: #ffd6d6;
+  }
+
+  &.ok {
+    background: rgba(34, 197, 94, .14);
+    border: 1px solid rgba(34, 197, 94, .35);
+    color: #bbf7d0;
+  }
+}
+
+/* GHOST BUTTON */
+.ghost {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(160,180,255,.22);
+  background: rgba(255,255,255,0.06);
+  font-weight: 900;
+  cursor: pointer;
+  padding: 0 10px;
+  color: #eef3ff;
+
+  &:hover {
+    background: rgba(255,255,255,0.08);
+  }
+}

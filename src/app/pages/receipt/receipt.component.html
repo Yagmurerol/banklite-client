@@ -1,0 +1,281 @@
+/* Sayfa zemini (login ile aynı ton) */
+.receipt-page {
+  min-height: 100vh;
+  padding: 18px 16px 28px;
+
+  background:
+    radial-gradient(800px 500px at 15% 30%, rgba(120, 80, 255, .35), transparent 60%),
+    radial-gradient(700px 500px at 80% 35%, rgba(0, 210, 255, .18), transparent 55%),
+    linear-gradient(135deg, #08122a, #0b1a3a 35%, #0a0f2a);
+
+  color: #eaf0ff;
+}
+
+/* Üst aksiyonlar */
+.actions {
+  width: min(980px, 100%);
+  margin: 0 auto 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+
+  .right {
+    display: flex;
+    gap: 10px;
+  }
+}
+
+/* Butonlar */
+.btn {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.06);
+  color: #eaf0ff;
+  backdrop-filter: blur(12px);
+
+  &:hover {
+    background: rgba(255,255,255,0.08);
+  }
+
+  &:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+  }
+}
+
+.btn.primary {
+  border: 0;
+  color: #08122a;
+  background: linear-gradient(90deg, #6ea8ff, #8b7cff);
+  box-shadow: 0 18px 40px rgba(0,0,0,.25);
+
+  &:hover {
+    filter: brightness(1.03);
+  }
+}
+
+.btn.ghost {
+  background: rgba(255,255,255,0.05);
+}
+
+/* Kağıt alanı */
+.paper {
+  width: min(980px, 100%);
+  margin: 0 auto;
+
+  border-radius: 18px;
+  padding: 18px;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+
+/* Header */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.brand .logo {
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  font-size: 18px;
+}
+
+.channel {
+  font-size: 12px;
+  opacity: .8;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+/* Üst bar */
+.bar {
+  margin-top: 10px;
+  border-radius: 14px;
+  padding: 10px 12px;
+
+  background: rgba(10, 18, 42, 0.55);
+  border: 1px solid rgba(255,255,255,0.14);
+
+  font-weight: 900;
+}
+
+/* Başlık */
+.block-title {
+  margin-top: 14px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  letter-spacing: 0.8px;
+  font-weight: 900;
+  opacity: .85;
+}
+
+/* Loading/Error */
+.loading {
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  opacity: .9;
+}
+
+.error {
+  padding: 14px 12px;
+  border-radius: 14px;
+
+  background: rgba(255, 120, 120, .12);
+  border: 1px solid rgba(255, 120, 120, .35);
+  color: #ffd2d2;
+
+  .err-title {
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .err-sub {
+    opacity: .9;
+    font-size: 13px;
+  }
+}
+
+/* Table görünümü */
+.table {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.04);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 160px 1fr 160px 1fr;
+  gap: 0;
+  border-top: 1px solid rgba(255,255,255,0.10);
+
+  &:first-of-type {
+    border-top: 0;
+  }
+}
+
+/* geniş satır */
+.row.wide {
+  grid-template-columns: 160px 1fr;
+}
+
+.cell {
+  padding: 12px 12px;
+  font-size: 13px;
+}
+
+.key {
+  opacity: .85;
+  font-weight: 900;
+  background: rgba(255,255,255,0.03);
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+.val {
+  font-weight: 700;
+}
+
+/* açıklama paragrafı */
+.desc {
+  margin-top: 12px;
+  padding: 12px 12px;
+  border-radius: 16px;
+
+  background: rgba(10, 18, 42, 0.55);
+  border: 1px solid rgba(255,255,255,0.14);
+  opacity: .95;
+  line-height: 1.5;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+/* footer */
+.footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+
+  opacity: .85;
+  font-size: 12px;
+  display: grid;
+  gap: 6px;
+
+  .legal {
+    margin-top: 8px;
+    opacity: .85;
+    line-height: 1.45;
+  }
+}
+
+/* responsive */
+@media (max-width: 720px) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .row.wide {
+    grid-template-columns: 1fr;
+  }
+  .key {
+    border-right: none;
+  }
+}
+
+/* Print düzeni */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .receipt-page {
+    background: #fff !important;
+    color: #111 !important;
+    padding: 0 !important;
+  }
+
+  .paper {
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+  }
+
+  .bar, .desc, .table {
+    background: #fff !important;
+    color: #111 !important;
+    border-color: #ddd !important;
+  }
+
+  .key {
+    background: #fafafa !important;
+    border-color: #ddd !important;
+    color: #111 !important;
+  }
+
+  .mono {
+    border-color: #ddd !important;
+    background: #f6f6f6 !important;
+    color: #111 !important;
+  }
+}
