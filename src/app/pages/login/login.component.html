@@ -13,25 +13,42 @@
 
       <div *ngIf="error" class="alert">{{ error }}</div>
 
-      <label class="field">
-        <span>Customer ID</span>
-        <input [(ngModel)]="username" name="username" placeholder="Enter your Customer ID" maxlength="7"/>
-      </label>
+      <!-- ✅ Form içinde davranış / enter ile submit için: -->
+      <form (ngSubmit)="submit()" novalidate>
+        <label class="field">
+          <span>Customer ID</span>
+          <input
+            [(ngModel)]="username"
+            name="username"
+            placeholder="Enter your Customer ID"
+            maxlength="7"
+            autocomplete="username"
+            required
+          />
+        </label>
 
-      <label class="field">
-        <span>Password</span>
-        <input [(ngModel)]="password" name="password" type="password" placeholder="Enter your password" maxlength="7" />
-      </label>
+        <label class="field">
+          <span>Password</span>
+          <input
+            [(ngModel)]="password"
+            name="password"
+            type="password"
+            placeholder="Enter your password"
+            maxlength="64"
+            autocomplete="current-password"
+            required
+          />
+        </label>
 
-      <button class="btn" (click)="submit()" [disabled]="loading">
-        {{ loading ? 'Signing in...' : 'Login' }}
-      </button>
+        <!-- ✅ type=submit: enter'a basınca da çalışır -->
+        <button class="btn" type="submit" [disabled]="loading">
+          {{ loading ? 'Signing in...' : 'Login' }}
+        </button>
+      </form>
 
       <div class="links">
         <a routerLink="/register">Create account</a>
-
-        <!-- ✅ Burayı değiştirdim -->
-        <a routerLink="/forgot-password">Forgot password?</a>
+        <a routerLink="/forgot">Forgot password?</a>
       </div>
     </div>
 

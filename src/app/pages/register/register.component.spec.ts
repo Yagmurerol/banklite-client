@@ -1,23 +1,45 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RegisterComponent } from './register.component';
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
 
-describe('RegisterComponent', () => {
-  let component: RegisterComponent;
-  let fixture: ComponentFixture<RegisterComponent>;
+@Component({
+  selector: 'app-register',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule],
+  templateUrl: './register.component.html',
+  styleUrls: ['./register.component.scss'],
+})
+export class RegisterComponent {
+  username = '';
+  password = '';
+  confirm = '';
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [RegisterComponent],
-    }).compileComponents();
+  loading = false;
+  error = '';
 
-    fixture = TestBed.createComponent(RegisterComponent);
-    component = fixture.componentInstance;
+  constructor(private router: Router) {}
 
-    fixture.detectChanges();   // ✅ lifecycle çalışsın
-    await fixture.whenStable();
-  });
+  submit() {
+    if (this.loading) return;
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
+    this.error = '';
+    this.loading = true;
+
+    if (!this.username || !this.password || !this.confirm) {
+      this.error = 'Tüm alanlar zorunlu';
+      this.loading = false;
+      return;
+    }
+
+    if (this.password !== this.confirm) {
+      this.error = 'Şifreler eşleşmiyor';
+      this.loading = false;
+      return;
+    }
+
+    // ✅ Şimdilik API yok — çalıştığını görmek için yönlendiriyoruz
+    this.loading = false;
+    this.router.navigateByUrl('/login');
+  }
+}

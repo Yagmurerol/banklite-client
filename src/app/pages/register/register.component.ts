@@ -1,14 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../core/auth.service';
-import { finalize, timeout } from 'rxjs';
+import { Router, RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.scss'],
 })
@@ -18,82 +16,78 @@ export class RegisterComponent {
   password = '';
   confirmPassword = '';
 
+  accept = false;
+
   showPassword = false;
   showConfirm = false;
-
-  accept = false;
 
   loading = false;
   error = '';
   msg = '';
 
-  constructor(private router: Router, private auth: AuthService) {}
+  constructor(private router: Router) {}
 
   submit() {
+    if (this.loading) return;
+
     this.error = '';
     this.msg = '';
+    this.loading = true;
 
-    if (!this.customerId.trim()) {
-      this.error = 'Customer ID zorunludur.';
+    const customerId = (this.customerId ?? '').trim();
+    const email = (this.email ?? '').trim();
+    const password = this.password ?? '';
+    const confirm = this.confirmPassword ?? '';
+
+    // 1) basic validations
+    if (!customerId || !email || !password || !confirm) {
+      this.loading = false;
+      this.error = 'Tüm alanlar zorunlu.';
       return;
     }
-    if (!this.email.trim()) {
-      this.error = 'E-posta zorunludur.';
+
+    // 2) customer id length / numeric (isteğe bağlı)
+    if (customerId.length < 3) {
+      this.loading = false;
+      this.error = 'Customer ID çok kısa.';
       return;
     }
-    if (!/^\S+@\S+\.\S+$/.test(this.email)) {
-      this.error = 'Geçerli bir e-posta gir.';
+
+    // 3) email format (hafif kontrol)
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (!emailOk) {
+      this.loading = false;
+      this.error = 'Email formatı geçersiz.';
       return;
     }
-    if (!this.password) {
-      this.error = 'Şifre zorunludur.';
-      return;
-    }
-    if (this.password.length < 6) {
-      this.error = 'Şifre en az 6 karakter olmalı.';
-      return;
-    }
-    if (this.password !== this.confirmPassword) {
+
+    // 4) password match
+    if (password !== confirm) {
+      this.loading = false;
       this.error = 'Şifreler eşleşmiyor.';
       return;
     }
+
+    // 5) accept terms
     if (!this.accept) {
+      this.loading = false;
       this.error = 'Devam etmek için şartları kabul etmelisin.';
       return;
     }
 
-    this.loading = true;
+    // ✅ ŞİMDİLİK (API bağlamadan) çalıştığını test edelim:
+    this.loading = false;
+    this.msg = 'Kayıt başarılı! Giriş sayfasına yönlendiriliyorsun...';
 
-    // DEMO: API yoksa kayıt olmuş gibi davran
-   /* setTimeout(() => {
-      this.loading = false;
-      this.msg = 'Kayıt başarılı ✅ Şimdi giriş yapabilirsin.';
-      this.router.navigateByUrl('/login');
-    }, 400);*/
+    // küçük bir gecikme istersen (opsiyonel) direkt de gidebilirsin
+    setTimeout(() => this.router.navigateByUrl('/login'), 600);
 
-    // API bağlayınca burada AuthService.register(...) çağırırsın
-
-
-      this.auth
-          .register({ username: this.customerId, password: this.password, fullName:   "fullname", email: this.email })
-          .pipe(
-            timeout(8000), // 8 saniyede cevap gelmezse hata ver
-            finalize(() => {
-              this.loading = false; // ✅ next/error hangisi olursa olsun kapanır
-            })
-          )
-          .subscribe({
-            next: (res: any) => {
-              this.msg = 'Kayıt başarılı ✅ Şimdi giriş yapabilirsin.';
-              this.router.navigateByUrl('/login');
-            },
-            error: (err: any) => {
-              this.error =
-                err?.error?.message ||
-                err?.error ||
-                err?.message ||
-                'Login failed';
-            }
-          });
+    /**
+     * 🔌 API bağlayınca burayı değiştiriyoruz:
+     * this.auth.register({ customerId, email, password }).subscribe({
+     *   next: _ => { this.router.navigateByUrl('/login'); },
+     *   error: err => { this.error = err?.error?.message ?? 'Kayıt başarısız'; }
+     * }).add(() => this.loading = false);
+     */
   }
 }
