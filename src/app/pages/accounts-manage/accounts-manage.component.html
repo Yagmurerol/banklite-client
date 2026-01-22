@@ -1,0 +1,85 @@
+<div class="page">
+  <header class="top">
+    <button class="back" type="button" (click)="back()">←</button>
+    <div class="title">Hesap Aç / Kapat</div>
+    <div></div>
+  </header>
+
+  <div *ngIf="error" class="alert error">{{ error }}</div>
+  <div *ngIf="msg" class="alert ok">{{ msg }}</div>
+
+  <!-- Hesaplar -->
+  <section class="card">
+    <div class="card-title">Hesaplarım</div>
+
+    <div class="row" *ngIf="loading">
+      Yükleniyor...
+    </div>
+
+    <div class="list" *ngIf="!loading">
+      <button
+        type="button"
+        class="acc"
+        *ngFor="let a of accounts"
+        (click)="select(a)"
+        [class.active]="a.id === selected?.id"
+      >
+        <div class="name">{{ a.name }}</div>
+        <div class="meta">
+          <span class="iban">{{ a.iban || 'IBAN: -' }}</span>
+          <span class="badge" [class.off]="!a.isActive">
+            {{ a.isActive ? 'Aktif' : 'Kapalı' }}
+          </span>
+        </div>
+        <div class="bal">
+          {{ a.balance | number:'1.2-2' }} {{ a.currency }}
+        </div>
+      </button>
+
+      <div class="empty" *ngIf="accounts.length === 0">
+        Henüz hesabın yok.
+      </div>
+    </div>
+
+    <div class="actions">
+      <button
+        class="btn danger"
+        type="button"
+        (click)="closeSelected()"
+        [disabled]="busy || !selected || !selected.isActive"
+      >
+        {{ busy ? 'İşleniyor...' : 'Seçili Hesabı Kapat' }}
+      </button>
+    </div>
+  </section>
+
+  <!-- Hesap Aç -->
+  <section class="card">
+    <div class="card-title">Yeni Hesap Aç</div>
+
+    <label class="field">
+      <span>Hesap Adı</span>
+      <input [(ngModel)]="newName" name="newName" placeholder="Örn: Vadesiz TL" />
+    </label>
+
+    <label class="field">
+      <span>Para Birimi</span>
+      <select [(ngModel)]="newCurrency" name="newCurrency">
+        <option value="TRY">TRY</option>
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+      </select>
+    </label>
+
+    <div class="actions">
+      <button
+        class="btn"
+        type="button"
+        (click)="openAccount()"
+        [disabled]="busy"
+      >
+        {{ busy ? 'Açılıyor...' : 'Hesap Aç' }}
+      </button>
+    </div>
+  </section>
+</div>

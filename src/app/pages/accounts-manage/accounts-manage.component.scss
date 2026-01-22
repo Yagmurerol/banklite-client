@@ -1,0 +1,127 @@
+.page {
+  min-height: 100vh;
+  padding: 14px 14px 28px;
+  background: linear-gradient(135deg, #071028, #0b1b3c);
+  color: #eaf0ff;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  margin-bottom: 14px;
+
+  .back {
+    height: 40px;
+    width: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .title {
+    text-align: center;
+    font-weight: 900;
+    letter-spacing: .3px;
+  }
+}
+
+.card {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 18px;
+  padding: 14px;
+  margin-top: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.card-title {
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.alert {
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  font-weight: 700;
+  &.error { background: rgba(255, 70, 70, .14); border: 1px solid rgba(255,70,70,.25); }
+  &.ok { background: rgba(70, 255, 160, .12); border: 1px solid rgba(70,255,160,.22); }
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+
+  span { opacity: .9; font-size: 12px; }
+
+  input, select {
+    height: 44px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.18);
+    color: #fff;
+    padding: 0 12px;
+    outline: none;
+  }
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.acc {
+  text-align: left;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(0,0,0,.14);
+  padding: 12px;
+  cursor: pointer;
+
+  &.active {
+    border-color: rgba(120, 140, 255, .45);
+    box-shadow: 0 0 0 3px rgba(120, 140, 255, .15) inset;
+  }
+
+  .name { font-weight: 900; }
+  .meta { display: flex; gap: 10px; opacity: .85; font-size: 12px; margin-top: 4px; }
+  .iban { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; display: inline-block; }
+  .badge {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.16);
+    &.off { opacity: .6; }
+  }
+  .bal { margin-top: 8px; font-weight: 800; }
+}
+
+.actions {
+  display: grid;
+  margin-top: 12px;
+
+  .btn {
+    height: 46px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    font-weight: 900;
+    background: linear-gradient(135deg, #5b7cff, #7a4bff);
+    color: #fff;
+
+    &:disabled { opacity: .6; cursor: not-allowed; }
+  }
+
+  .danger {
+    background: linear-gradient(135deg, #ff4b4b, #ff7a4b);
+  }
+}
+
+.empty {
+  opacity: .8;
+  padding: 10px 2px;
+}

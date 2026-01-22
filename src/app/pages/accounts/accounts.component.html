@@ -62,8 +62,9 @@
       </div>
 
       <div class="actions">
-        <button class="mini" type="button" (click)="openDemandAccount()" [disabled]="loading">
-          Hesap Aç
+        <!-- ✅ Hesap aç/kapat ekranına git -->
+        <button class="mini" type="button" (click)="goManageAccounts()">
+          Hesap Aç / Kapat
         </button>
 
         <button
@@ -107,10 +108,10 @@
     <ng-template #noAcc>
       <section class="card">
         Henüz hesap yok.
-        <button class="mini" type="button" (click)="openNewMenu()" [disabled]="loading">
-  Hesap Aç
-</button>
-
+        <!-- ✅ Hesap aç/kapat ekranına git -->
+        <button class="mini" type="button" (click)="goManageAccounts()" [disabled]="loading">
+          Hesap Aç
+        </button>
       </section>
     </ng-template>
 
@@ -121,11 +122,12 @@
       </button>
 
       <button class="b" type="button" (click)="notReady('Cards')" [disabled]="loading">
-        💳 <span>Cards</span>
+        💳 <span>Cards{{loading}}</span>
       </button>
 
-      <button class="b mid" type="button" (click)="openNewMenu()" [disabled]="loading">
-  ➕ <span>New</span>
+      <!-- ✅ New artık hesap aç/kapat sayfasına götürür -->
+      <button class="b mid" type="button" (click)="goManageAccounts(); ">
+  ➕ <span>MM</span>
 </button>
 
 

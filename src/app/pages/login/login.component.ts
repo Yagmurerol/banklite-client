@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { finalize } from 'rxjs';
+import { AuthService } from '../../core/auth.service'; // path sende farklıysa düzelt
 
 @Component({
   selector: 'app-login',
@@ -17,7 +19,7 @@ export class LoginComponent {
   loading = false;
   error = '';
 
-  constructor(private router: Router) {}
+  constructor(private auth: AuthService, private router: Router) {}
 
   submit() {
     if (this.loading) return;
@@ -34,9 +36,17 @@ export class LoginComponent {
       return;
     }
 
-    // ✅ Şimdilik sadece yönlendirme testi:
-    // (API bağlayınca burası subscribe içinde olacak)
-    this.loading = false;
-    this.router.navigateByUrl('/accounts');
+    this.auth
+      .login({ username: u, password: p })
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: () => {
+          // AuthService login() içinde token localStorage'a yazılıyor
+          this.router.navigateByUrl('/accounts');
+        },
+        error: (err) => {
+          this.error = typeof err === 'string' ? err : 'Giriş başarısız';
+        },
+      });
   }
 }

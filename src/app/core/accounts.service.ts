@@ -1,54 +1,92 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, catchError, throwError } from 'rxjs';
+import { inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export type Currency = 'TRY' | 'USD' | 'EUR';
 
+// ✅ API'nin gerçek modeli (userId, isClosed var)
+export type ApiAccount = {
+  id: number;
+  userId: number;
+  currency: Currency;
+  balance: number;
+  iban: string;
+  isClosed: boolean;
+  createdAt?: string;
+};
+
+// ✅ UI'da kullandığımız sade model (isActive var)
+export type Account = {
+  id: number;
+  currency: Currency;
+  balance: number;
+  iban: string;
+  isActive: boolean;
+  name?: string; // UI için (opsiyonel)
+};
+
 @Injectable({ providedIn: 'root' })
 export class AccountsService {
-  // Proxy sayesinde relative kullanıyoruz -> /api => https://localhost:7032
-  private base = '/api/accounts';
+  private readonly base = '/api/Accounts';
+  private platformId = inject(PLATFORM_ID);
 
   constructor(private http: HttpClient) {}
 
   private authHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token'); // JWT burada saklı
-    return new HttpHeaders({
-      ...(token ? { Authorization: `Bearer ${token}` } : {})
-    });
+    const token = this.getToken();
+    let headers = new HttpHeaders().set('Content-Type', 'application/json');
+    if (token) headers = headers.set('Authorization', `Bearer ${token}`);
+    return headers;
   }
 
-  // GET /api/accounts/my
-  myAccounts(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.base}/my`, {
-      headers: this.authHeaders()
-    });
+  private getToken(): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem('token');
+    }
+    return null;
   }
 
-  // POST /api/accounts  body: { currency: "TRY" | "USD" | "EUR" }
-  openAccount(currency: Currency = 'TRY'): Observable<any> {
-    return this.http.post<any>(
-      this.base,
-      { currency }, // ✅ artık currency gönderiyoruz
-      { headers: this.authHeaders() }
-    );
+  private handleError(err: unknown) {
+    if (err instanceof HttpErrorResponse) {
+      const msg =
+        (typeof err.error === 'string' && err.error) ||
+        err.error?.message ||
+        err.message ||
+        'Request failed';
+      return throwError(() => msg);
+    }
+    return throwError(() => 'Request failed');
   }
 
-  // POST /api/accounts/{id}/close
-  closeAccount(id: number): Observable<any> {
-    return this.http.post<any>(
-      `${this.base}/${id}/close`,
-      {},
-      { headers: this.authHeaders() }
-    );
+  // ✅ API'den ApiAccount[] döner
+  myAccounts(): Observable<ApiAccount[]> {
+    return this.http
+      .get<ApiAccount[]>(`${this.base}`, { headers: this.authHeaders() })
+      .pipe(catchError((e) => this.handleError(e)));
   }
 
-  // Sandbox: bakiye ekleme
-  sandboxDeposit(accountId: number, amount: number): Observable<any> {
-    return this.http.post<any>(
-      `/api/sandbox/deposit?accountId=${accountId}&amount=${amount}`,
-      {},
-      { headers: this.authHeaders() }
-    );
+  // ✅ API'den ApiAccount döner
+  openAccount(currency: Currency = 'TRY'): Observable<ApiAccount> {
+    return this.http
+      .post<ApiAccount>(this.base, { currency }, { headers: this.authHeaders() })
+      .pipe(catchError((e) => this.handleError(e)));
+  }
+
+  closeAccount(id: number): Observable<void> {
+    return this.http
+      .post<void>(`${this.base}/${id}/close`, {}, { headers: this.authHeaders() })
+      .pipe(catchError((e) => this.handleError(e)));
+  }
+
+  sandboxDeposit(accountId: number, amount: number): Observable<void> {
+    const params = new HttpParams()
+      .set('accountId', String(accountId))
+      .set('amount', String(amount));
+
+    return this.http
+      .post<void>('/api/sandbox/deposit', {}, { headers: this.authHeaders(), params })
+      .pipe(catchError((e) => this.handleError(e)));
   }
 }
