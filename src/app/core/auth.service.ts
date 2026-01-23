@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { tap, map } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -9,11 +10,21 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
   register(payload: { username: string; password: string; fullName: string; email: string }) {
-    return this.http.post(`${this.base}/api/Auth/register`, payload);
+    return this.http.post<any>(`${this.base}/api/Auth/register`, payload).pipe(
+      tap((res) => {
+        if (res?.token) this.setToken(res.token);
+      }),
+      map((res) => res)
+    );
   }
 
   login(payload: { username: string; password: string }) {
-    return this.http.post<any>(`${this.base}/api/Auth/login`, payload);
+    return this.http.post<any>(`${this.base}/api/Auth/login`, payload).pipe(
+      tap((res) => {
+        if (res?.token) this.setToken(res.token);
+      }),
+      map((res) => res)
+    );
   }
 
   setToken(token: string) {

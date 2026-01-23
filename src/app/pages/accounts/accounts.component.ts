@@ -1,188 +1,228 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Router } from '@angular/router';
+import { AccountsService, ApiAccount, Currency } from '../../core/accounts.service';
+import { TransfersService } from '../../core/transfers.service';
+import { finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
-import { AccountsService, ApiAccount } from '../../core/accounts.service';
-
-type Account = {
-  id: number;
-  name: string;
-  iban: string;
-  currency: 'TRY' | 'USD' | 'EUR';
-  balance: number;
-  isActive: boolean;
-};
-
-type LastTx = {
-  title: string;
-  date: string;
-  amount: number;
-  currency: 'TL' | 'USD' | 'EUR';
-};
 
 @Component({
   selector: 'app-accounts',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './accounts.component.html',
   styleUrls: ['./accounts.component.scss'],
 })
 export class AccountsComponent implements OnInit {
+  accounts: ApiAccount[] = [];
+  selectedId: number | null = null;
+  selected: ApiAccount | null = null;
   loading = false;
+  creating = false;
   error = '';
-
-  accounts: Account[] = [];
-
-  lastTx: LastTx[] = [
-    { title: 'Market / POS', date: 'Bugün 14:10', amount: -240, currency: 'TL' },
-    { title: 'Havale Geldi', date: 'Dün 09:22', amount: 1250, currency: 'TL' },
-    { title: 'EFT Çıktı', date: '12.01.2026 16:40', amount: -500, currency: 'TL' },
-  ];
-
-  selectedId = 0;
   showIban = false;
+  lastTx: any[] = []; // Mock data için
+  
+  // Dekont listesi
+  showReceipts = false;
+  receipts: any[] = [];
+  loadingReceipts = false;
 
-  lastTransferId: number | null = 101;
+  newName = '';
+  newCurrency: Currency = 'TRY';
+  newDeposit = 0;
 
-  constructor(private router: Router, private accSvc: AccountsService) {}
+  constructor(
+    private accountsService: AccountsService,
+    private transfersService: TransfersService,
+    public router: Router,
+    private cdr: ChangeDetectorRef
+  ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadAccounts();
   }
 
-  notReady(name: string) {
-    alert(`${name} sayfası henüz yok (demo).`);
+  loadAccounts(): void {
+    this.loading = true;
+    this.error = '';
+    this.cdr.detectChanges();
+    
+    // 10 saniye timeout
+    const timeout = setTimeout(() => {
+      if (this.loading) {
+        this.loading = false;
+        this.error = 'Hesaplar yüklenemedi (zaman aşımı)';
+        this.cdr.detectChanges();
+      }
+    }, 10000);
+
+    this.accountsService
+      .myAccounts()
+      .subscribe({
+        next: (data) => {
+          clearTimeout(timeout);
+          this.loading = false;
+          this.accounts = data;
+          console.log('Accounts loaded:', data);
+          if (data.length > 0) {
+            if (!this.selectedId) {
+              this.selectedId = data[0].id;
+              this.selectAccount(this.selectedId);
+            }
+          }
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          clearTimeout(timeout);
+          this.loading = false;
+          this.error = err || 'Failed to load accounts';
+          console.error('Load accounts error:', err);
+          this.cdr.detectChanges();
+        },
+      });
   }
 
-  get selected(): Account | undefined {
-    return this.accounts.find(a => a.id === this.selectedId);
-  }
-
-  back() {
-    this.router.navigateByUrl('/login');
-  }
-
-  refresh() {
-    this.loadAccounts();
-  }
-
-  // ✅ NEW butonu buraya bağlandı
-  goManageAccounts() { debugger;
-    this.router.navigateByUrl('/accounts-manage');
-  }
-
-  selectAccount(id: number) {
+  selectAccount(id: number): void {
     this.selectedId = id;
-
-    const acc = this.accounts.find(a => a.id === this.selectedId);
-    if (acc && !acc.isActive) {
-      alert('Bu hesap kapalı. Aktif bir hesap seç.');
-      const nextActive = this.accounts.find(x => x.isActive);
-      this.selectedId = nextActive?.id ?? (this.accounts[0]?.id ?? 0);
-    }
+    this.selected = this.accounts.find(a => a.id === id) || null;
   }
 
-  formatMoney(amount: number, currency: Account['currency']) {
-    const map: Record<Account['currency'], string> = { TRY: '₺', USD: '$', EUR: '€' };
-    return `${amount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${map[currency]}`;
+  refresh(): void {
+    this.loadAccounts();
   }
 
-  maskedIban(iban: string) {
-    const plain = (iban ?? '').replace(/\s+/g, '');
-    if (plain.length < 10) return iban;
-    const start = plain.slice(0, 6);
-    const end = plain.slice(-4);
-    return `${start} **** **** **** ${end}`.replace(/(.{4})/g, '$1 ').trim();
-  }
-
-  async copy(text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      alert('IBAN kopyalandı ✅');
-    } catch {
-      alert('Kopyalanamadı (tarayıcı izin vermedi).');
-    }
-  }
-
-  // ------- API -------
-  private loadAccounts() {
+  seedData(): void {
     this.loading = true;
-    this.error = '';
-    this.accSvc.myAccounts().subscribe({
-      next: (apiAccounts: ApiAccount[]) => {
-        this.accounts = (apiAccounts ?? []).map(a => this.mapApiAccount(a));
-        this.loading = false;
-
-        const nextActive = this.accounts.find(x => x.isActive);
-        this.selectedId = nextActive?.id ?? (this.accounts[0]?.id ?? 0);
-      },
-      error: (err: string) => {
-        this.loading = false;
-        this.error = err || 'Hesaplar alınamadı';
-      },
-    });
-  }
-
-  private mapApiAccount(a: ApiAccount): Account {
-    const isActive = !a.isClosed;
-
-    const title = a.currency === 'TRY' ? 'TL' : a.currency;
-    const name = isActive ? `Vadesiz ${title}` : `Kapalı Hesap (${title})`;
-
-    return {
-      id: a.id,
-      name,
-      iban: a.iban ?? '',
-      currency: a.currency,
-      balance: a.balance ?? 0,
-      isActive,
-    };
-  }
-
-  closeAccount(acc: Account) {
-    if (!acc.isActive) return;
-
-    const ok = confirm(`${acc.name} hesabını kapatmak istiyor musun?`);
-    if (!ok) return;
-
-    this.loading = true;
-    this.error = '';
-
-    this.accSvc.closeAccount(acc.id).subscribe({
+    this.accountsService.seed().subscribe({
       next: () => {
-        this.loading = false;
-        alert('Hesap kapatıldı ✅');
+        // Seed başarılı, hesapları yeniden yükle
         this.loadAccounts();
       },
-      error: (err: string) => {
+      error: (err) => {
         this.loading = false;
-        alert(err || 'Hesap kapatılamadı');
+        this.error = 'Demo hesaplar oluşturulamadı: ' + (typeof err === 'string' ? err : 'Unknown error');
+        console.error('Seed error:', err);
+      }
+    });
+  }
+
+  createAccount(): void {
+    if (this.creating) return;
+
+    const name = this.newName.trim();
+    const currency = this.newCurrency;
+    const initial = Number(this.newDeposit) || 0;
+
+    this.creating = true;
+    this.error = '';
+
+    this.accountsService
+      .openAccount(currency, name, initial)
+      .pipe(finalize(() => (this.creating = false)))
+      .subscribe({
+        next: (acc) => {
+          this.accounts = [...this.accounts, acc];
+          this.selectAccount(acc.id);
+          this.newName = '';
+          this.newDeposit = 0;
+        },
+        error: (err) => {
+          this.error = err || 'Hesap açılamadı';
+        },
+      });
+  }
+
+  formatMoney(amount: number, currency: string): string {
+    return `${amount.toFixed(2)} ${currency}`;
+  }
+
+  maskedIban(iban: string): string {
+    if (iban.length < 8) return iban;
+    return iban.substring(0, 8) + '****' + iban.substring(iban.length - 4);
+  }
+
+  copy(text: string): void {
+    navigator.clipboard.writeText(text);
+    alert('IBAN kopyalandı!');
+  }
+
+  goManageAccounts(): void {
+    this.router.navigate(['/accounts-manage']);
+  }
+
+  closeAccount(account: ApiAccount): void {
+    if (!confirm(`${account.iban} hesabını kapatmak istediğinizden emin misiniz?`)) {
+      return;
+    }
+
+    this.loading = true;
+    this.accountsService
+      .closeAccount(account.id)
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: () => {
+          alert('Hesap kapatıldı');
+          this.loadAccounts();
+        },
+        error: (err) => {
+          alert('Hata: ' + err);
+        },
+      });
+  }
+
+  goTransfer(type: string): void {
+    if (!this.selected?.isActive) {
+      alert('Aktif bir hesap seçiniz');
+      return;
+    }
+    this.router.navigate(['/transfer'], { queryParams: { type } });
+  }
+
+  toggleReceipts(): void {
+    this.showReceipts = !this.showReceipts;
+    
+    if (this.showReceipts && this.receipts.length === 0) {
+      this.loadReceipts();
+    }
+  }
+
+  loadReceipts(): void {
+    this.loadingReceipts = true;
+    this.transfersService.list().subscribe({
+      next: (data: any[]) => {
+        this.receipts = data;
+        this.loadingReceipts = false;
       },
+      error: (err) => {
+        console.error('Dekont yüklenemedi:', err);
+        this.loadingReceipts = false;
+      }
     });
   }
 
-  goTransfer(type: 'havale' | 'eft') {
-    if (!this.selectedId) {
-      alert('Önce bir hesap seçmelisin.');
-      return;
-    }
-
-    const acc = this.accounts.find(a => a.id === this.selectedId);
-    if (acc && !acc.isActive) {
-      alert('Seçili hesap kapalı. Lütfen aktif bir hesap seç.');
-      return;
-    }
-
-    this.router.navigate(['/transfer'], {
-      queryParams: { type, from: this.selectedId },
-    });
+  viewReceipt(transferId: number): void {
+    this.router.navigate(['/receipt', transferId]);
   }
 
-  goReceipt() {
-    if (!this.lastTransferId) {
-      alert('Henüz dekont oluşturulacak bir transfer yok.');
-      return;
-    }
-    this.router.navigate(['/receipt', this.lastTransferId]);
+  goReceipt(): void {
+    this.router.navigate(['/receipt', 1]); // Mock transfer ID
+  }
+
+  notReady(feature: string): void {
+    alert(`${feature} özelliği henüz hazır değil`);
+  }
+
+  back(): void {
+    window.history.back();
+  }
+
+  goToManage(): void {
+    this.router.navigate(['/accounts-manage']);
+  }
+
+  logout(): void {
+    localStorage.removeItem('token');
+    this.router.navigate(['/login']);
   }
 }

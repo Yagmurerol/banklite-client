@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AccountsService } from '../../core/accounts.service';
+import { BeneficiariesService, Beneficiary } from '../../core/beneficiaries.service';
 import { TransfersService } from '../../core/transfers.service';
 
 @Component({
@@ -14,6 +15,7 @@ import { TransfersService } from '../../core/transfers.service';
 })
 export class TransferComponent {
   accounts: any[] = [];
+  beneficiaries: Beneficiary[] = [];
   fromAccountId: number | null = null;
 
   type: 'Havale' | 'EFT' = 'Havale';
@@ -28,12 +30,16 @@ export class TransferComponent {
   otpFromApi = '';
   codeInput = '';
 
+  // Receipt
+  receiptNo = '';
+
   msg = '';
   error = '';
   loading = false;
 
   constructor(
     private accSvc: AccountsService,
+    private benSvc: BeneficiariesService,
     private trSvc: TransfersService,
     private router: Router,
     private route: ActivatedRoute
@@ -60,10 +66,25 @@ export class TransferComponent {
         this.error = 'Could not load accounts. Login first.';
       },
     });
+
+    // Kayıtlı kişileri yükle
+    this.benSvc.list().subscribe({
+      next: (res) => {
+        this.beneficiaries = res;
+      },
+      error: () => {
+        // Hata sessiz (opsiyonel)
+      }
+    });
   }
 
   back(): void {
     this.router.navigateByUrl('/accounts');
+  }
+
+  selectBeneficiary(ben: Beneficiary): void {
+    this.toName = ben.name;
+    this.toIban = ben.iban;
   }
 
   fillAllBalance(): void {
@@ -79,6 +100,7 @@ export class TransferComponent {
     this.challengeId = null;
     this.otpFromApi = '';
     this.codeInput = '';
+    this.receiptNo = '';
 
     if (!this.fromAccountId) {
       this.error = 'Gönderen hesap seç.';
@@ -114,9 +136,17 @@ export class TransferComponent {
       next: (res: any) => {
         this.loading = false;
         this.transferId = res.transferId;
-        this.challengeId = res.challengeId;
-        this.otpFromApi = res.otpForSandbox; // sandbox
-        this.msg = '2FA oluşturuldu. OTP girip Onayla.';
+        this.otpFromApi = res.otpHint || ''; // sandbox OTP
+        
+        if (res.otpRequired) {
+          this.msg = '2FA gerekli. OTP kodunu gir ve Onayla.';
+        } else {
+          // OTP gerekmeden tamamlandı
+          this.msg = '✅ Transfer başarıyla gönderildi!';
+          setTimeout(() => {
+            this.router.navigateByUrl('/accounts');
+          }, 3000);
+        }
       },
       error: (err: any) => {
         this.loading = false;
@@ -129,8 +159,8 @@ export class TransferComponent {
     this.msg = '';
     this.error = '';
 
-    if (!this.challengeId) {
-      this.error = 'Doğrulama bulunamadı.';
+    if (!this.transferId) {
+      this.error = 'Transfer ID bulunamadı.';
       return;
     }
 
@@ -142,16 +172,25 @@ export class TransferComponent {
     this.loading = true;
 
     this.trSvc
-      .confirm2fa({ challengeId: this.challengeId, code: this.codeInput })
+      .confirm2fa({ transferId: this.transferId, otpCode: this.codeInput })
       .subscribe({
         next: (res: any) => {
           this.loading = false;
-          this.msg = 'Transfer tamamlandı!';
-          this.router.navigateByUrl(`/receipt/${res.transferId}`);
+          
+          // Dekont bilgisi
+          const now = new Date();
+          this.receiptNo = `RCPT-${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}-${this.transferId?.toString().padStart(6,'0')}`;
+          
+          this.msg = '✅ Transfer başarıyla gönderildi!';
+          
+          // 2 saniye sonra dekont sayfasına yönlendir
+          setTimeout(() => {
+            this.router.navigateByUrl(`/receipt/${this.transferId}`);
+          }, 2000);
         },
         error: (err: any) => {
           this.loading = false;
-          this.error = err?.error || 'Confirm failed';
+          this.error = err || 'Confirm failed';
         },
       });
   };

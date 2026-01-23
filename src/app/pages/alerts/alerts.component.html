@@ -1,0 +1,54 @@
+<div class="alerts-page">
+  <header class="header">
+    <button class="back-btn" (click)="back()">← Geri</button>
+    <h1>Bildirimler</h1>
+    <button class="clear-btn" (click)="clearAll()" *ngIf="alerts.length > 0">
+      Tümünü Temizle
+    </button>
+  </header>
+
+  <main class="content">
+    <div *ngIf="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Yükleniyor...</p>
+    </div>
+
+    <div *ngIf="error" class="error-message" style="padding: 15px; background: #fee; border: 1px solid #f99; border-radius: 4px; margin: 10px; color: #c00;">
+      <strong>⚠️ Hata:</strong> {{ error }}
+      <button (click)="loadAlerts()" style="margin-top: 10px; padding: 8px 16px; background: #c00; color: white; border: none; border-radius: 4px; cursor: pointer;">
+        Yeniden Yükle
+      </button>
+    </div>
+
+    <div *ngIf="!loading && !error && alerts.length === 0" class="empty">
+      <div class="empty-icon">🔔</div>
+      <p>Henüz bildirim bulunmuyor.</p>
+    </div>
+
+    <div *ngIf="!loading && !error && alerts.length > 0" class="alerts-list">
+      <div 
+        *ngFor="let alert of alerts" 
+        class="alert-item"
+        [class.unread]="!alert.isRead"
+        [class.security]="alert.type === 'Security'"
+        [class.warning]="alert.type === 'Warning'"
+        (click)="markAsRead(alert)">
+        
+        <div class="alert-icon">{{ getIcon(alert.type) }}</div>
+        
+        <div class="alert-content">
+          <div class="alert-header">
+            <h3>{{ alert.title }}</h3>
+            <span class="alert-badge" *ngIf="!alert.isRead">Yeni</span>
+          </div>
+          <p class="alert-message">{{ alert.message }}</p>
+          <span class="alert-date">{{ alert.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+
+        <button class="delete-btn" (click)="deleteAlert(alert.id); $event.stopPropagation()">
+          ×
+        </button>
+      </div>
+    </div>
+  </main>
+</div>

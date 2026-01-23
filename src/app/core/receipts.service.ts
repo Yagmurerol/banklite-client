@@ -1,35 +1,41 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { isPlatformBrowser } from '@angular/common';
 
 // Tipli model
 export interface Receipt {
-  id: number;
-  fromAccount: string;
-  toAccount: string;
-  amount: number;
-  description: string;
-  date: string;
+  receiptNo: string;
+  createdAt: string;
+  transferId: number;
+  contentJson: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class ReceiptsService {
-
-  // BURASI DEĞİŞTİ
-  private apiUrl = `${environment.apiBaseUrl}/api/receipts`;
+  private apiUrl = '/api/Receipts';
+  private platformId = inject(PLATFORM_ID);
 
   constructor(private http: HttpClient) {}
 
-  // Tek bir receipt getir
-  getReceipt(transferId: number): Observable<Receipt> {
-    return this.http.get<Receipt>(`${this.apiUrl}/${transferId}`);
+  private authHeaders(): HttpHeaders {
+    const token = this.getToken();
+    let headers = new HttpHeaders().set('Content-Type', 'application/json');
+    if (token) headers = headers.set('Authorization', `Bearer ${token}`);
+    return headers;
   }
 
-  // Tüm receipt'leri getir
-  getAllReceipts(): Observable<Receipt[]> {
-    return this.http.get<Receipt[]>(this.apiUrl);
+  private getToken(): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      return localStorage.getItem('token');
+    }
+    return null;
+  }
+
+  // Tek bir receipt getir
+  getReceipt(transferId: number): Observable<Receipt> {
+    return this.http.get<Receipt>(`${this.apiUrl}/${transferId}`, { headers: this.authHeaders() });
   }
 }

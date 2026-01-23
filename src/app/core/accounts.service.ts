@@ -1,12 +1,12 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, catchError, throwError } from 'rxjs';
+import { Observable, catchError, throwError, map } from 'rxjs';
 import { inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
 export type Currency = 'TRY' | 'USD' | 'EUR';
 
-// ✅ API'nin gerçek modeli (userId, isClosed var)
+// API'nin gerçek modeli
 export type ApiAccount = {
   id: number;
   userId: number;
@@ -14,6 +14,8 @@ export type ApiAccount = {
   balance: number;
   iban: string;
   isClosed: boolean;
+  isActive: boolean;
+  name?: string;
   createdAt?: string;
 };
 
@@ -63,20 +65,40 @@ export class AccountsService {
   // ✅ API'den ApiAccount[] döner
   myAccounts(): Observable<ApiAccount[]> {
     return this.http
-      .get<ApiAccount[]>(`${this.base}`, { headers: this.authHeaders() })
-      .pipe(catchError((e) => this.handleError(e)));
+      .get<any[]>(`${this.base}`)
+      .pipe(
+        map(accounts => accounts.map((acc, index) => ({
+          ...acc,
+          isActive: !acc.isClosed,
+          name: acc.name || `${acc.currency} Hesabı ${index + 1}`
+        }))),
+        catchError((e) => this.handleError(e))
+      );
   }
 
   // ✅ API'den ApiAccount döner
-  openAccount(currency: Currency = 'TRY'): Observable<ApiAccount> {
+  openAccount(currency: Currency = 'TRY', name?: string, initialDeposit = 0): Observable<ApiAccount> {
+    const payload = {
+      currency,
+      name: name?.trim() || '',
+      initialDeposit
+    };
+
     return this.http
-      .post<ApiAccount>(this.base, { currency }, { headers: this.authHeaders() })
-      .pipe(catchError((e) => this.handleError(e)));
+      .post<any>(this.base, payload)
+      .pipe(
+        map(acc => ({
+          ...acc,
+          isActive: !acc.isClosed,
+          name: acc.name || payload.name || `${acc.currency} Hesabı`
+        })),
+        catchError((e) => this.handleError(e))
+      );
   }
 
   closeAccount(id: number): Observable<void> {
     return this.http
-      .post<void>(`${this.base}/${id}/close`, {}, { headers: this.authHeaders() })
+      .post<void>(`${this.base}/${id}/close`, {})
       .pipe(catchError((e) => this.handleError(e)));
   }
 
@@ -86,7 +108,14 @@ export class AccountsService {
       .set('amount', String(amount));
 
     return this.http
-      .post<void>('/api/sandbox/deposit', {}, { headers: this.authHeaders(), params })
+      .post<void>('/api/sandbox/deposit', {}, { params })
+      .pipe(catchError((e) => this.handleError(e)));
+  }
+
+  // ✅ SEED VERİ EKLE (demo veri)
+  seed(): Observable<any> {
+    return this.http
+      .post<any>('/api/sandbox/seed', {})
       .pipe(catchError((e) => this.handleError(e)));
   }
 }

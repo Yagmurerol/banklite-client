@@ -1,85 +1,96 @@
 <div class="page">
   <header class="top">
-    <button class="back" type="button" (click)="back()">←</button>
-    <div class="title">Hesap Aç / Kapat</div>
-    <div></div>
+    <button class="back" type="button" (click)="back()">← Geri</button>
+    <h1>Hesap Yönetimi</h1>
   </header>
 
-  <div *ngIf="error" class="alert error">{{ error }}</div>
-  <div *ngIf="msg" class="alert ok">{{ msg }}</div>
+  <div class="alerts">
+    <div class="err" *ngIf="error">{{ error }}</div>
+    <div class="ok" *ngIf="msg">{{ msg }}</div>
+  </div>
 
-  <!-- Hesaplar -->
-  <section class="card">
-    <div class="card-title">Hesaplarım</div>
+  <section class="grid">
+    <!-- Sol: Hesaplar -->
+    <div class="card">
+      <h2>Hesaplarım</h2>
 
-    <div class="row" *ngIf="loading">
-      Yükleniyor...
-    </div>
+      <div class="loading" *ngIf="loading">Yükleniyor…</div>
 
-    <div class="list" *ngIf="!loading">
-      <button
-        type="button"
-        class="acc"
-        *ngFor="let a of accounts"
-        (click)="select(a)"
-        [class.active]="a.id === selected?.id"
-      >
-        <div class="name">{{ a.name }}</div>
-        <div class="meta">
-          <span class="iban">{{ a.iban || 'IBAN: -' }}</span>
-          <span class="badge" [class.off]="!a.isActive">
-            {{ a.isActive ? 'Aktif' : 'Kapalı' }}
-          </span>
-        </div>
-        <div class="bal">
-          {{ a.balance | number:'1.2-2' }} {{ a.currency }}
-        </div>
+      <button class="btn" type="button" (click)="load()" [disabled]="loading || busy">
+        Yenile
       </button>
 
-      <div class="empty" *ngIf="accounts.length === 0">
-        Henüz hesabın yok.
+      <div class="list" *ngIf="!loading">
+        <button
+          class="item"
+          type="button"
+          *ngFor="let a of accounts; trackBy: trackById"
+          (click)="select(a)"
+          [class.active]="selected?.id === a.id"
+        >
+          <div class="row">
+            <div class="name">{{ a.name }}</div>
+            <div class="badge" [class.closed]="!a.isActive">
+              {{ a.isActive ? 'Açık' : 'Kapalı' }}
+            </div>
+          </div>
+          <div class="sub">
+            <div>IBAN: {{ a.iban || '-' }}</div>
+            <div>Bakiye: {{ a.balance }} {{ a.currency }}</div>
+          </div>
+        </button>
       </div>
     </div>
 
-    <div class="actions">
-      <button
-        class="btn danger"
-        type="button"
-        (click)="closeSelected()"
-        [disabled]="busy || !selected || !selected.isActive"
-      >
-        {{ busy ? 'İşleniyor...' : 'Seçili Hesabı Kapat' }}
-      </button>
-    </div>
-  </section>
+    <!-- Sağ: İşlemler -->
+    <div class="card">
+      <h2>İşlemler</h2>
 
-  <!-- Hesap Aç -->
-  <section class="card">
-    <div class="card-title">Yeni Hesap Aç</div>
+      <div class="block">
+        <h3>Yeni Hesap Aç</h3>
+        <label>Para Birimi</label>
+        <select [(ngModel)]="newCurrency" [disabled]="busy || loading">
+          <option *ngFor="let c of currencies" [ngValue]="c">{{ c }}</option>
+        </select>
 
-    <label class="field">
-      <span>Hesap Adı</span>
-      <input [(ngModel)]="newName" name="newName" placeholder="Örn: Vadesiz TL" />
-    </label>
+        <button class="btn primary" type="button" (click)="openAccount()" [disabled]="busy || loading">
+          Hesap Aç
+        </button>
+      </div>
 
-    <label class="field">
-      <span>Para Birimi</span>
-      <select [(ngModel)]="newCurrency" name="newCurrency">
-        <option value="TRY">TRY</option>
-        <option value="USD">USD</option>
-        <option value="EUR">EUR</option>
-      </select>
-    </label>
+      <div class="block" *ngIf="selected as s">
+        <h3>Seçili Hesap</h3>
+        <div class="kv">
+          <div><b>{{ s.name }}</b> ({{ s.currency }})</div>
+          <div>Durum: {{ s.isActive ? 'Açık' : 'Kapalı' }}</div>
+          <div>IBAN: {{ s.iban || '-' }}</div>
+          <div>Bakiye: {{ s.balance }} {{ s.currency }}</div>
+        </div>
 
-    <div class="actions">
-      <button
-        class="btn"
-        type="button"
-        (click)="openAccount()"
-        [disabled]="busy"
-      >
-        {{ busy ? 'Açılıyor...' : 'Hesap Aç' }}
-      </button>
+        <button class="btn danger" type="button" (click)="closeSelected()" [disabled]="busy || loading || !s.isActive">
+          Hesabı Kapat
+        </button>
+
+        <hr />
+
+        <h3>Sandbox Deposit</h3>
+        <label>Tutar</label>
+        <input
+          type="number"
+          [(ngModel)]="depositAmount"
+          [disabled]="busy || loading || !s.isActive"
+          min="1"
+          placeholder="örn: 100"
+        />
+
+        <button class="btn" type="button" (click)="depositSelected()" [disabled]="busy || loading || !s.isActive">
+          Bakiye Ekle
+        </button>
+      </div>
+
+      <div class="muted" *ngIf="!selected">
+        Bir hesap seç.
+      </div>
     </div>
   </section>
 </div>

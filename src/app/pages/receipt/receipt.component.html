@@ -4,8 +4,8 @@
     <button class="btn ghost" type="button" (click)="back()">← Geri</button>
 
     <div class="right">
-      <button class="btn" type="button" (click)="copy()">Kopyala</button>
-      <button class="btn primary" type="button" (click)="print()">Yazdır</button>
+      <button class="btn" type="button" (click)="copy()" [disabled]="!receipt">Kopyala</button>
+      <button class="btn primary" type="button" (click)="print()" [disabled]="!receipt">Yazdır</button>
     </div>
   </div>
 
@@ -13,16 +13,16 @@
   <div class="paper">
     <div class="head">
       <div class="brand">
-        <div class="logo">BankLite</div>
-        <div class="channel">Transfer Receipt</div>
+        <div class="logo">🏦 BankLite</div>
+        <div class="channel">Transfer Dekontu</div>
       </div>
-      <div class="channel">#{{ transferId }}</div>
+      <div class="channel" *ngIf="receipt">#{{ receipt.receiptNo }}</div>
     </div>
 
     <div class="bar">İşlem Detayı</div>
 
     <!-- durumlar -->
-    <div class="loading" *ngIf="!receipt && !error">Yükleniyor…</div>
+    <div class="loading" *ngIf="loading">Yükleniyor…</div>
 
     <div class="error" *ngIf="error">
       <div class="err-title">Hata</div>
@@ -30,42 +30,38 @@
     </div>
 
     <!-- içerik -->
-    <ng-container *ngIf="receipt">
+    <ng-container *ngIf="receipt && receiptData">
       <div class="block-title">ÖZET</div>
 
       <div class="table">
         <div class="row">
+          <div class="cell key">Dekont No</div>
+          <div class="cell val"><span class="mono">{{ receipt.receiptNo }}</span></div>
+
           <div class="cell key">Transfer ID</div>
-          <div class="cell val"><span class="mono">{{ receipt.id }}</span></div>
+          <div class="cell val"><span class="mono">{{ receiptData.transferId }}</span></div>
+        </div>
 
+        <div class="row">
           <div class="cell key">Tarih</div>
-          <div class="cell val">{{ receipt.date }}</div>
+          <div class="cell val">{{ (receiptData.completedAt || receiptData.createdAt) | date:'dd/MM/yyyy HH:mm' }}</div>
+
+          <div class="cell key">Gönderen Hesap</div>
+          <div class="cell val">ID: {{ receiptData.fromAccountId }}</div>
         </div>
 
         <div class="row">
-          <div class="cell key">Gönderen</div>
-          <div class="cell val">{{ receipt.fromName }}</div>
+          <div class="cell key">Alıcı IBAN</div>
+          <div class="cell val">{{ receiptData.toIban }}</div>
 
-          <div class="cell key">Alıcı</div>
-          <div class="cell val">{{ receipt.toName }}</div>
-        </div>
-
-        <div class="row">
           <div class="cell key">Tutar</div>
-          <div class="cell val">{{ receipt.amount }} {{ receipt.currency }}</div>
-
-          <div class="cell key">Durum</div>
-          <div class="cell val">{{ receipt.status }}</div>
+          <div class="cell val"><b>{{ receiptData.amount | number:'1.2-2' }} TRY</b></div>
         </div>
 
-        <div class="row wide">
+        <div class="row wide" *ngIf="receiptData.description">
           <div class="cell key">Açıklama</div>
-          <div class="cell val">{{ receipt.note || '-' }}</div>
+          <div class="cell val">{{ receiptData.description }}</div>
         </div>
-      </div>
-
-      <div class="desc" *ngIf="receipt.note">
-        Açıklama: <span class="mono">{{ receipt.note }}</span>
       </div>
 
       <div class="footer">

@@ -1,14 +1,120 @@
-<div class="page">
-  <div class="top">
-    <button class="ghost">Geri</button>
-    <div class="t">Transfer</div>
-    <div class="sp"></div>
-  </div>
+<div class="mobi">
+  <header class="top">
+    <div class="top-icons">
+      <button class="ico" type="button" (click)="back()">←</button>
+      <div class="ico">💸</div>
+    </div>
+    <div class="tabs">
+      <div class="tab">{{ type }}</div>
+    </div>
+  </header>
 
-  <div class="card">
-    <label class="label">Hesap</label>
-    <select class="input"></select>
+  <main class="content">
+    <!-- Hata mesajı -->
+    <div *ngIf="error" class="card error-card">
+      <b>Hata:</b> {{ error }}
+    </div>
 
-    <button class="btn">Devam</button>
-  </div>
+    <!-- Form -->
+    <section class="card">
+      <div class="form-group">
+        <label>Gönderen Hesap</label>
+        <select [(ngModel)]="fromAccountId" [disabled]="loading">
+          <option *ngFor="let a of accounts" [ngValue]="a.id">
+            {{ a.name }} ({{ a.balance | number:'1.2-2' }} {{ a.currency }})
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Alıcı Adı</label>
+        <input type="text" [(ngModel)]="toName" placeholder="Alıcı adı" [disabled]="loading" />
+      </div>
+
+      <div class="form-group">
+        <label>IBAN</label>
+        <input type="text" [(ngModel)]="toIban" placeholder="TR..." [disabled]="loading" />
+      </div>
+
+      <div class="form-group">
+        <label>Tutar</label>
+        <input type="number" [(ngModel)]="amount" placeholder="0.00" [disabled]="loading" />
+        <button class="mini" type="button" (click)="fillAllBalance()" [disabled]="loading">
+          Tümünü Gönder
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label>Açıklama</label>
+        <input type="text" [(ngModel)]="description" placeholder="Opsiyonel" [disabled]="loading" />
+      </div>
+
+      <!-- Kayıtlı kişiler -->
+      <div class="form-group" *ngIf="beneficiaries.length">
+        <label>Kayıtlı Kişiler</label>
+        <div class="beneficiaries">
+          <button
+            *ngFor="let ben of beneficiaries"
+            class="ben-btn"
+            type="button"
+            (click)="selectBeneficiary(ben)"
+            [disabled]="loading"
+          >
+            {{ ben.name }}<br><small>{{ ben.iban }}</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Butonlar -->
+      <div class="actions">
+        <button class="btn" type="button" (click)="initiate()" [disabled]="loading">
+          {{ loading ? 'Gönderiliyor...' : 'Gönder' }}
+        </button>
+      </div>
+    </section>
+
+    <!-- 2FA Doğrulaması -->
+    <section class="card" *ngIf="transferId && !msg.includes('başarıyla')">
+      <div class="info" *ngIf="msg">{{ msg }}</div>
+      <div *ngIf="otpFromApi" style="background: #fef3c7; padding: 8px; margin: 8px 0; border-radius: 4px;">
+        <small>🧪 DEV OTP: <b>{{ otpFromApi }}</b></small>
+      </div>
+      <div class="form-group">
+        <label>OTP Kodu</label>
+        <input
+          type="text"
+          [(ngModel)]="codeInput"
+          placeholder="6 haneli kod"
+          [disabled]="loading"
+          maxlength="6"
+        />
+      </div>
+      <button class="btn" type="button" (click)="confirm()" [disabled]="loading">
+        {{ loading ? 'Doğrulanıyor...' : 'Onayla' }}
+      </button>
+    </section>
+
+    <!-- Başarı mesajı -->
+    <section class="card success-card" *ngIf="msg.includes('başarıyla')" style="text-align: center; background: #064e3b; border: 2px solid #86efac;">
+      <div style="color: #86efac; font-weight: bold; font-size: 18px; padding: 20px;">
+        {{ msg }}
+      </div>
+      
+      <!-- Dekont Bilgisi -->
+      <div style="background: #0c4a6e; margin: 15px; padding: 15px; border-radius: 8px; border: 1px solid #38bdf8;">
+        <div style="color: #38bdf8; font-weight: bold; margin-bottom: 10px;">📄 DEKONT BİLGİLERİ</div>
+        <div style="color: #e0f2fe; font-size: 14px; line-height: 1.8;">
+          <div><b>Dekont No:</b> {{ receiptNo }}</div>
+          <div><b>Transfer ID:</b> {{ transferId }}</div>
+          <div><b>Tutar:</b> {{ amount | number:'1.2-2' }} TRY</div>
+          <div><b>Alıcı IBAN:</b> {{ toIban }}</div>
+          <div *ngIf="description"><b>Açıklama:</b> {{ description }}</div>
+        </div>
+      </div>
+      
+      <div style="color: #93c5fd; margin-top: 10px;">
+        Dekont sayfasına yönlendiriliyorsunuz...
+      </div>
+    </section>
+  </main>
 </div>

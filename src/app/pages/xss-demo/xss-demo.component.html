@@ -1,0 +1,6 @@
+<main class="xss-demo">
+  <h2>Reflected XSS Demo</h2>
+  <p>Query param <code>?q=</code> içeriğini doğrudan sayfaya basıyoruz.</p>
+  <div class="echo" [innerHTML]="unsafeHtml"></div>
+  <p class="hint">Örnek: <code>?q=&lt;img src=x onerror=alert('xss')&gt;</code></p>
+</main>

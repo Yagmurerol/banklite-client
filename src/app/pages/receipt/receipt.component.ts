@@ -12,22 +12,39 @@ import { ReceiptsService } from '../../core/receipts.service';
 })
 export class ReceiptComponent {
   transferId!: number;
-  receipt: any;
+  receipt: any = null;
+  receiptData: any = null;
   error = '';
+  loading = true;
 
   constructor(
     private route: ActivatedRoute,
     private location: Location,
     private rSvc: ReceiptsService
   ) {
-    this.transferId = Number(this.route.snapshot.paramMap.get('transferId'));
+    // URL'den transferId al
+    const id = this.route.snapshot.paramMap.get('transferId') || this.route.snapshot.queryParamMap.get('id');
+    this.transferId = Number(id);
     this.load();
   }
 
   load() {
+    this.loading = true;
     this.rSvc.getReceipt(this.transferId).subscribe({
-      next: (res) => (this.receipt = res),
-      error: (err) => (this.error = err?.error || 'Receipt not found'),
+      next: (res) => {
+        this.receipt = res;
+        // JSON parse et
+        try {
+          this.receiptData = JSON.parse(res.contentJson);
+        } catch {
+          this.receiptData = {};
+        }
+        this.loading = false;
+      },
+      error: (err) => {
+        this.error = err?.error?.message || 'Dekont bulunamadı';
+        this.loading = false;
+      },
     });
   }
 
@@ -36,16 +53,16 @@ export class ReceiptComponent {
   }
 
   async copy() {
-    if (!this.receipt) return;
+    if (!this.receiptData) return;
 
     const text = [
-      `Transfer ID: ${this.receipt.id}`,
-      `Tarih: ${this.receipt.date}`,
-      `Gönderen: ${this.receipt.fromName}`,
-      `Alıcı: ${this.receipt.toName}`,
-      `Tutar: ${this.receipt.amount} ${this.receipt.currency}`,
-      `Durum: ${this.receipt.status}`,
-      `Açıklama: ${this.receipt.note || '-'}`,
+      `Dekont No: ${this.receipt.receiptNo}`,
+      `Transfer ID: ${this.receiptData.transferId}`,
+      `Tarih: ${new Date(this.receiptData.completedAt || this.receiptData.createdAt).toLocaleString('tr-TR')}`,
+      `Gönderen Hesap ID: ${this.receiptData.fromAccountId}`,
+      `Alıcı IBAN: ${this.receiptData.toIban}`,
+      `Tutar: ${this.receiptData.amount} TRY`,
+      `Açıklama: ${this.receiptData.description || '-'}`,
     ].join('\n');
 
     try {
