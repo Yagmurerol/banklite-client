@@ -20,7 +20,7 @@ export class TransferComponent {
 
   type: 'Havale' | 'EFT' = 'Havale';
   toName = '';
-  toIban = 'TR00 0000 0000 0000 1111 2222';
+  toIban = '';
   amount: number | null = null;
   description = '';
 

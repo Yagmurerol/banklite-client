@@ -132,12 +132,12 @@
         💸 <span>Havale</span>
       </button>
 
-      <button class="b" type="button" (click)="toggleReceipts()" [disabled]="loading">
-        📄 <span>Dekont</span>
+      <button class="b" type="button" (click)="goTransfer('eft')" [disabled]="loading || !selected?.isActive">
+        🏦 <span>EFT</span>
       </button>
 
-      <button class="b mid" type="button" (click)="goManageAccounts()" [disabled]="loading">
-        ➕ <span>Hesap</span>
+      <button class="b" type="button" (click)="toggleReceipts()" [disabled]="loading">
+        📄 <span>Dekont</span>
       </button>
 
       <button class="b" type="button" (click)="router.navigateByUrl('/alerts')" [disabled]="loading">

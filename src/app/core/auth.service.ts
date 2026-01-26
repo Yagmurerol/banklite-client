@@ -12,7 +12,11 @@ export class AuthService {
   register(payload: { username: string; password: string; fullName: string; email: string }) {
     return this.http.post<any>(`${this.base}/api/Auth/register`, payload).pipe(
       tap((res) => {
-        if (res?.token) this.setToken(res.token);
+        if (res?.token) {
+          this.setToken(res.token);
+          if (res.username) localStorage.setItem('username', res.username);
+          if (res.fullName) localStorage.setItem('fullName', res.fullName);
+        }
       }),
       map((res) => res)
     );
@@ -21,7 +25,11 @@ export class AuthService {
   login(payload: { username: string; password: string }) {
     return this.http.post<any>(`${this.base}/api/Auth/login`, payload).pipe(
       tap((res) => {
-        if (res?.token) this.setToken(res.token);
+        if (res?.token) {
+          this.setToken(res.token);
+          if (res.username) localStorage.setItem('username', res.username);
+          if (res.fullName) localStorage.setItem('fullName', res.fullName);
+        }
       }),
       map((res) => res)
     );

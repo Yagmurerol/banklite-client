@@ -13,7 +13,6 @@
     <!-- Profil Bilgileri -->
     <section class="card">
       <h2>👤 Profil Bilgileri</h2>
-      <p class="warning-text">⚠️ UYARI: Bu sayfada doğrulama yapılmıyor (Güvenlik açığı demo)</p>
       
       <div class="form-group">
         <label>Kullanıcı Adı</label>
@@ -29,13 +28,11 @@
       <div class="form-group">
         <label>E-posta</label>
         <input type="email" [(ngModel)]="email" placeholder="ornek@email.com" />
-        <small class="vulnerability">🔓 E-posta doğrulaması YOK</small>
       </div>
 
       <div class="form-group">
         <label>Telefon</label>
         <input type="tel" [(ngModel)]="phone" placeholder="+90 5XX XXX XX XX" />
-        <small class="vulnerability">🔓 SMS doğrulaması YOK</small>
       </div>
 
       <button class="btn btn-primary" (click)="updateProfile()" [disabled]="loading">
@@ -46,7 +43,6 @@
     <!-- Şifre Değiştirme -->
     <section class="card">
       <h2>🔐 Şifre Değiştir</h2>
-      <p class="warning-text">⚠️ Eski şifre kontrolü yapılmıyor!</p>
 
       <div class="form-group">
         <label>Yeni Şifre</label>
@@ -56,7 +52,6 @@
       <div class="form-group">
         <label>Yeni Şifre (Tekrar)</label>
         <input type="password" [(ngModel)]="confirmPassword" placeholder="Şifreyi tekrar girin" />
-        <small class="vulnerability">🔓 Eski şifre doğrulaması YOK - Herkes değiştirebilir!</small>
       </div>
 
       <button class="btn btn-primary" (click)="changePassword()" [disabled]="loading">

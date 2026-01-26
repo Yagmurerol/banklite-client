@@ -34,19 +34,22 @@ export class SettingsComponent implements OnInit {
   }
 
   loadUserInfo(): void {
-    // Mock user data (normalde API'den gelecek)
+    const storedUsername = localStorage.getItem('username') || '';
+    const storedFullName = localStorage.getItem('fullName') || '';
+    const storedEmail = localStorage.getItem('email') || '';
+    const storedPhone = localStorage.getItem('phone') || '';
+
     this.user = {
-      id: 1,
-      username: 'alice',
-      fullName: 'Alice Johnson',
-      email: 'alice@example.com',
-      phone: '+90 555 123 4567',
-      role: 'Customer'
+      username: storedUsername,
+      fullName: storedFullName,
+      email: storedEmail,
+      phone: storedPhone,
     };
 
-    this.fullName = this.user.fullName;
-    this.email = this.user.email;
-    this.phone = this.user.phone;
+    // Varsayılan olarak depodaki değerleri forma yaz, boşsa kullanıcı doldursun
+    this.fullName = storedFullName;
+    this.email = storedEmail;
+    this.phone = storedPhone;
   }
 
   // BİLİNÇLİ GÜVENLİK AÇIĞI: Eski şifre kontrolü yok!
@@ -66,6 +69,11 @@ export class SettingsComponent implements OnInit {
       this.user.fullName = this.fullName;
       this.user.email = this.email;
       this.user.phone = this.phone;
+
+      // LocalStorage'a yaz (mock)
+      localStorage.setItem('fullName', this.fullName);
+      localStorage.setItem('email', this.email);
+      localStorage.setItem('phone', this.phone);
       
       this.loading = false;
       this.message = '✅ Bilgiler güncellendi (Doğrulama yapılmadı - Güvenlik açığı!)';
