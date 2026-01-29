@@ -1,7 +1,11 @@
 <div class="page">
-  <header class="top">
+  <header class="top" style="display: flex; justify-content: space-between; align-items: center; padding: 15px;">
     <button class="back" type="button" (click)="back()">← Geri</button>
-    <h1>Hesap Yönetimi</h1>
+    <h1 style="margin: 0;">Hesap Yönetimi</h1>
+    <div style="display: flex; gap: 10px;">
+      <button class="back" type="button" (click)="router.navigateByUrl('/accounts')" title="Hesaplarım">🏠</button>
+      <button class="back" type="button" (click)="logout()" title="Çıkış">🚪</button>
+    </div>
   </header>
 
   <div class="alerts">

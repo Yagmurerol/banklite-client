@@ -2,11 +2,11 @@
   <header class="top">
     <div class="top-icons">
       <button class="ico" type="button" (click)="back()">←</button>
-      <div class="ico" type="button">👤</div>
+      <button class="ico" type="button" (click)="logout()" title="Çıkış Yap">🚪</button>
     </div>
 
     <div class="tabs">
-      <div class="tab single" (click)="refresh()">Accounts</div>
+      <div class="tab single" (click)="refresh()">Hesaplarım</div>
     </div>
   </header>
 
@@ -18,6 +18,35 @@
     </div>
 
     <ng-container *ngIf="!loading">
+    <!-- Tüm Hesaplar Listesi -->
+    <div style="padding: 10px; background: #f8fafc; margin: 10px; border-radius: 8px;">
+      <h3 style="margin: 0 0 10px 0; color: #1e40af;">📋 Tüm Hesaplarım</h3>
+      <div *ngFor="let acc of accounts; let i = index" 
+           style="background: white; padding: 15px; margin: 10px 0; border-radius: 5px; border-left: 4px solid #3b82f6; cursor: pointer;"
+           (click)="selectAccount(acc.id)"
+           [style.border-left-color]="acc.id === selectedId ? '#1e40af' : '#cbd5e1'">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <strong style="font-size: 16px; color: #1e3a8a;">{{acc.name}}</strong>
+          <span [style.background]="acc.isActive ? '#22c55e' : '#ef4444'" 
+                style="padding: 4px 10px; border-radius: 12px; color: white; font-size: 11px;">
+            {{acc.isActive ? 'AKTİF' : 'KAPALI'}}
+          </span>
+        </div>
+        <div style="font-size: 14px; color: #64748b; margin-bottom: 5px;">
+          <strong>Bakiye:</strong> {{formatMoney(acc.balance, acc.currency)}}
+        </div>
+        <div style="font-size: 12px; color: #94a3b8; font-family: monospace;">
+          <strong>IBAN:</strong> {{acc.iban}}
+        </div>
+        <div style="font-size: 11px; color: #94a3b8; margin-top: 5px;">
+          Para Birimi: {{acc.currency}}
+        </div>
+      </div>
+      <div *ngIf="accounts.length === 0" style="text-align: center; color: #94a3b8; padding: 20px;">
+        Henüz hesabınız yok. Hesap Aç butonuna tıklayarak yeni hesap açabilirsiniz.
+      </div>
+    </div>
+
     <div class="picker">
       <select [ngModel]="selectedId" (ngModelChange)="selectAccount($event)" [disabled]="loading">
         <option *ngFor="let a of accounts" [ngValue]="a.id" [disabled]="!a.isActive">
@@ -72,7 +101,7 @@
       </div>
 
       <!-- ✅ Son hareketler -->
-      <div class="tx" *ngIf="lastTx?.length">
+      <div class="tx" *ngIf="lastTx.length">
         <div class="tx-title">Son Hareketler</div>
 
         <div class="tx-item" *ngFor="let t of lastTx">
@@ -128,6 +157,10 @@
 
     <!-- ✅ Alt menü -->
     <nav class="bottom">
+      <button class="b" type="button" (click)="goToManage()" [disabled]="loading">
+        ➕ <span>Hesap Aç</span>
+      </button>
+
       <button class="b" type="button" (click)="goTransfer('havale')" [disabled]="loading || !selected?.isActive">
         💸 <span>Havale</span>
       </button>
@@ -141,11 +174,11 @@
       </button>
 
       <button class="b" type="button" (click)="router.navigateByUrl('/alerts')" [disabled]="loading">
-        🔔 <span>Alerts</span>
+        🔔 <span>Bildirim</span>
       </button>
 
       <button class="b" type="button" (click)="router.navigateByUrl('/settings')" [disabled]="loading">
-        ⚙️ <span>Settings</span>
+        ⚙️ <span>Ayarlar</span>
       </button>
     </nav>
 

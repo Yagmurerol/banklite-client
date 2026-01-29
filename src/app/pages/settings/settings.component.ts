@@ -26,7 +26,7 @@ export class SettingsComponent implements OnInit {
 
   constructor(
     private authService: AuthService,
-    private router: Router
+        public router: Router
   ) {}
 
   ngOnInit(): void {
@@ -102,17 +102,27 @@ export class SettingsComponent implements OnInit {
       return;
     }
 
+    // Confirmation dialog
+    if (!window.confirm('Şifreyi değiştirmek istediğinizden emin misiniz?')) {
+      return;
+    }
+
     this.loading = true;
 
-    // Mock API call - BİLİNÇLİ AÇIK: Eski şifre kontrolü yok
-    setTimeout(() => {
-      this.loading = false;
-      this.message = '✅ Şifre değiştirildi (Eski şifre doğrulaması YOK - Güvenlik açığı!)';
-      this.newPassword = '';
-      this.confirmPassword = '';
-      
-      setTimeout(() => this.message = '', 3000);
-    }, 1000);
+    // ✅ Gerçek API çağrısı - Backend'e POST /api/auth/change-password
+    this.authService.changePassword(this.newPassword).subscribe({
+      next: (res) => {
+        this.loading = false;
+        this.message = 'Şifre başarıyla değiştirildi';
+        this.newPassword = '';
+        this.confirmPassword = '';
+        setTimeout(() => this.message = '', 4000);
+      },
+      error: (err) => {
+        this.loading = false;
+        this.error = err.error?.message || 'Şifre değiştirilemedi';
+      }
+    });
   }
 
   deleteAccount(): void {

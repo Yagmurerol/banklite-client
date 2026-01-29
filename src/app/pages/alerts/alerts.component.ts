@@ -16,7 +16,7 @@ export class AlertsComponent implements OnInit {
   error = '';
 
   constructor(
-    private router: Router,
+        public router: Router,
     private alertsService: AlertsService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -104,5 +104,10 @@ export class AlertsComponent implements OnInit {
 
   back(): void {
     this.router.navigateByUrl('/accounts');
+  }
+
+  logout(): void {
+    localStorage.removeItem('token');
+    this.router.navigate(['/login']);
   }
 }

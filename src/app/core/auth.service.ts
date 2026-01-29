@@ -43,7 +43,13 @@ export class AuthService {
     return localStorage.getItem('token');
   }
 
+
+  changePassword(newPassword: string) {
+    return this.http.post<any>(`${this.base}/api/Auth/change-password`, { newPassword });
+  }
+
   logout() {
     localStorage.removeItem('token');
   }
 }
+

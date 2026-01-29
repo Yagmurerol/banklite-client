@@ -2,9 +2,13 @@
   <header class="header">
     <button class="back-btn" (click)="back()">← Geri</button>
     <h1>Bildirimler</h1>
-    <button class="clear-btn" (click)="clearAll()" *ngIf="alerts.length > 0">
-      Tümünü Temizle
-    </button>
+    <div style="display: flex; gap: 10px;">
+      <button class="clear-btn" (click)="router.navigateByUrl('/accounts')">🏠 Hesaplar</button>
+      <button class="clear-btn" (click)="logout()">🚪 Çıkış</button>
+      <button class="clear-btn" (click)="clearAll()" *ngIf="alerts.length > 0">
+        Tümünü Temizle
+      </button>
+    </div>
   </header>
 
   <main class="content">

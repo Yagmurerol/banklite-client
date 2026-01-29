@@ -34,7 +34,7 @@ export class AccountsManageComponent {
   // Currency listesi (UI dropdown için)
   currencies: Currency[] = ['TRY', 'USD', 'EUR'];
 
-  constructor(private router: Router, private accSvc: AccountsService) {
+  constructor(public router: Router, private accSvc: AccountsService) {
     this.load();
   }
 
@@ -175,5 +175,10 @@ export class AccountsManageComponent {
 
   trackById(_: number, a: Account) {
     return a.id;
+  }
+
+  logout(): void {
+    localStorage.removeItem('token');
+    this.router.navigate(['/login']);
   }
 }

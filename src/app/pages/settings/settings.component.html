@@ -2,7 +2,10 @@
   <header class="header">
     <button class="back-btn" (click)="back()">← Geri</button>
     <h1>Ayarlar</h1>
-    <button class="logout-btn" (click)="logout()">Çıkış</button>
+    <div style="display: flex; gap: 10px;">
+      <button class="logout-btn" (click)="router.navigateByUrl('/accounts')">🏠 Hesaplar</button>
+      <button class="logout-btn" (click)="logout()">Çıkış</button>
+    </div>
   </header>
 
   <main class="content">
@@ -54,7 +57,7 @@
         <input type="password" [(ngModel)]="confirmPassword" placeholder="Şifreyi tekrar girin" />
       </div>
 
-      <button class="btn btn-primary" (click)="changePassword()" [disabled]="loading">
+      <button class="btn btn-primary" (click)="changePassword()" [disabled]="loading" style="cursor: pointer;">
         {{ loading ? 'Değiştiriliyor...' : 'Şifreyi Değiştir' }}
       </button>
     </section>

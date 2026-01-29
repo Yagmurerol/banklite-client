@@ -41,7 +41,7 @@ export class TransferComponent {
     private accSvc: AccountsService,
     private benSvc: BeneficiariesService,
     private trSvc: TransfersService,
-    private router: Router,
+        public router: Router,
     private route: ActivatedRoute
   ) {
     // URL query paramları (type/from)
@@ -194,4 +194,9 @@ export class TransferComponent {
         },
       });
   };
+
+  logout(): void {
+    localStorage.removeItem('token');
+    this.router.navigate(['/login']);
+  }
 }
