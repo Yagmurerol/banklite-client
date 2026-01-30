@@ -15,7 +15,7 @@ export interface Receipt {
   providedIn: 'root'
 })
 export class ReceiptsService {
-  private apiUrl = '/api/Receipts';
+  private apiUrl = '/api/Transfers';
   private platformId = inject(PLATFORM_ID);
 
   constructor(private http: HttpClient) {}
@@ -36,6 +36,6 @@ export class ReceiptsService {
 
   // Tek bir receipt getir
   getReceipt(transferId: number): Observable<Receipt> {
-    return this.http.get<Receipt>(`${this.apiUrl}/${transferId}`, { headers: this.authHeaders() });
+    return this.http.get<Receipt>(`${this.apiUrl}/${transferId}/receipt`, { headers: this.authHeaders() });
   }
 }

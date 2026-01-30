@@ -63,9 +63,17 @@ export class SettingsComponent implements OnInit {
     }
 
     this.loading = true;
+    this.message = '';
+    this.error = '';
+
+    const timeout = setTimeout(() => {
+      this.loading = false;
+      this.error = 'İşlem zaman aşımına uğradı. Lütfen tekrar deneyin.';
+    }, 15000); // 15 saniye timeout
 
     // Mock API call - BİLİNÇLİ AÇIK: Doğrulama yok
     setTimeout(() => {
+      clearTimeout(timeout);
       this.user.fullName = this.fullName;
       this.user.email = this.email;
       this.user.phone = this.phone;
@@ -109,9 +117,15 @@ export class SettingsComponent implements OnInit {
 
     this.loading = true;
 
+    const timeout = setTimeout(() => {
+      this.loading = false;
+      this.error = 'İşlem zaman aşımına uğradı. Lütfen tekrar deneyin.';
+    }, 15000); // 15 saniye timeout
+
     // ✅ Gerçek API çağrısı - Backend'e POST /api/auth/change-password
     this.authService.changePassword(this.newPassword).subscribe({
       next: (res) => {
+        clearTimeout(timeout);
         this.loading = false;
         this.message = 'Şifre başarıyla değiştirildi';
         this.newPassword = '';
@@ -119,6 +133,7 @@ export class SettingsComponent implements OnInit {
         setTimeout(() => this.message = '', 4000);
       },
       error: (err) => {
+        clearTimeout(timeout);
         this.loading = false;
         this.error = err.error?.message || 'Şifre değiştirilemedi';
       }

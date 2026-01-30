@@ -127,6 +127,11 @@ export class TransferComponent {
 
     this.loading = true;
 
+    const timeout = setTimeout(() => {
+      this.loading = false;
+      this.error = 'İşlem zaman aşımına uğradı. Lütfen tekrar deneyin.';
+    }, 15000); // 15 saniye timeout
+
     const req =
       this.type === 'Havale'
         ? this.trSvc.initiateHavale(payload)
@@ -134,9 +139,10 @@ export class TransferComponent {
 
     req.subscribe({
       next: (res: any) => {
+        clearTimeout(timeout);
         this.loading = false;
         this.transferId = res.transferId;
-        this.otpFromApi = res.otpHint || ''; // sandbox OTP
+        this.otpFromApi = res.otpDevHint || res.otpHint || ''; // sandbox OTP
         
         if (res.otpRequired) {
           this.msg = '2FA gerekli. OTP kodunu gir ve Onayla.';
@@ -149,6 +155,7 @@ export class TransferComponent {
         }
       },
       error: (err: any) => {
+        clearTimeout(timeout);
         this.loading = false;
         this.error = err?.error || 'Initiate failed';
       },
@@ -171,10 +178,16 @@ export class TransferComponent {
 
     this.loading = true;
 
+    const timeout = setTimeout(() => {
+      this.loading = false;
+      this.error = 'OTP doğrulama zaman aşımına uğradı. Lütfen tekrar deneyin.';
+    }, 15000); // 15 saniye timeout
+
     this.trSvc
       .confirm2fa({ transferId: this.transferId, otpCode: this.codeInput })
       .subscribe({
         next: (res: any) => {
+          clearTimeout(timeout);
           this.loading = false;
           
           // Dekont bilgisi
@@ -189,6 +202,7 @@ export class TransferComponent {
           }, 2000);
         },
         error: (err: any) => {
+          clearTimeout(timeout);
           this.loading = false;
           this.error = err || 'Confirm failed';
         },
