@@ -147,17 +147,14 @@ export class TransferComponent {
         if (res.otpRequired) {
           this.msg = '2FA gerekli. OTP kodunu gir ve Onayla.';
         } else {
-          // OTP gerekmeden tamamlandı
-          this.msg = '✅ Transfer başarıyla gönderildi!';
-          setTimeout(() => {
-            this.router.navigateByUrl('/accounts');
-          }, 3000);
+          // OTP gerekmiyor ama para ancak onay isteğiyle aktarılır
+          this.complete();
         }
       },
       error: (err: any) => {
         clearTimeout(timeout);
         this.loading = false;
-        this.error = err?.error || 'Initiate failed';
+        this.error = err?.error?.error || 'Transfer başlatılamadı';
       },
     });
   };
@@ -176,15 +173,21 @@ export class TransferComponent {
       return;
     }
 
+    this.complete(this.codeInput);
+  };
+
+  private complete(otpCode?: string): void {
+    if (!this.transferId) return;
+
     this.loading = true;
 
     const timeout = setTimeout(() => {
       this.loading = false;
-      this.error = 'OTP doğrulama zaman aşımına uğradı. Lütfen tekrar deneyin.';
+      this.error = 'Onay zaman aşımına uğradı. Lütfen tekrar deneyin.';
     }, 15000); // 15 saniye timeout
 
     this.trSvc
-      .confirm2fa({ transferId: this.transferId, otpCode: this.codeInput })
+      .confirm2fa({ transferId: this.transferId, otpCode })
       .subscribe({
         next: (res: any) => {
           clearTimeout(timeout);
@@ -204,10 +207,10 @@ export class TransferComponent {
         error: (err: any) => {
           clearTimeout(timeout);
           this.loading = false;
-          this.error = err || 'Confirm failed';
+          this.error = err?.error?.error || 'Transfer onaylanamadı';
         },
       });
-  };
+  }
 
   logout(): void {
     localStorage.removeItem('token');

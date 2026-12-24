@@ -31,9 +31,9 @@ export class TransfersService {
     return this.http.post<any>(`${this.base}/initiate`, payload, { headers: this.authHeaders() });
   }
 
-  confirm2fa(payload: { transferId: number; otpCode: string }) {
+  confirm2fa(payload: { transferId: number; otpCode?: string }) {
     return this.http.post<any>(`${this.base}/${payload.transferId}/confirm`, 
-      { otpCode: payload.otpCode }, 
+      { otpCode: payload.otpCode ?? null }, 
       { headers: this.authHeaders() }
     );
   }
