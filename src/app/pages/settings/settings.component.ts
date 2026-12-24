@@ -21,6 +21,7 @@ export class SettingsComponent implements OnInit {
   fullName = '';
   email = '';
   phone = '';
+  oldPassword = '';
   newPassword = '';
   confirmPassword = '';
 
@@ -90,12 +91,11 @@ export class SettingsComponent implements OnInit {
     }, 1000);
   }
 
-  // BİLİNÇLİ GÜVENLİK AÇIĞI: Eski şifre sormuyor!
   changePassword(): void {
     this.message = '';
     this.error = '';
 
-    if (!this.newPassword || !this.confirmPassword) {
+    if (!this.oldPassword || !this.newPassword || !this.confirmPassword) {
       this.error = 'Şifre alanlarını doldurun';
       return;
     }
@@ -105,8 +105,8 @@ export class SettingsComponent implements OnInit {
       return;
     }
 
-    if (this.newPassword.length < 6) {
-      this.error = 'Şifre en az 6 karakter olmalı';
+    if (this.newPassword.length < 10) {
+      this.error = 'Şifre en az 10 karakter olmalı';
       return;
     }
 
@@ -123,11 +123,12 @@ export class SettingsComponent implements OnInit {
     }, 15000); // 15 saniye timeout
 
     // ✅ Gerçek API çağrısı - Backend'e POST /api/auth/change-password
-    this.authService.changePassword(this.newPassword).subscribe({
+    this.authService.changePassword(this.oldPassword, this.newPassword).subscribe({
       next: (res) => {
         clearTimeout(timeout);
         this.loading = false;
         this.message = 'Şifre başarıyla değiştirildi';
+        this.oldPassword = '';
         this.newPassword = '';
         this.confirmPassword = '';
         setTimeout(() => this.message = '', 4000);
@@ -135,7 +136,13 @@ export class SettingsComponent implements OnInit {
       error: (err) => {
         clearTimeout(timeout);
         this.loading = false;
-        this.error = err.error?.message || 'Şifre değiştirilemedi';
+        // API düz metin, { error, details } veya doğrulama hatası döndürebilir
+        const e = err.error;
+        this.error =
+          (typeof e === 'string' && e) ||
+          (Array.isArray(e?.details) && e.details.join(' ')) ||
+          e?.error ||
+          'Şifre değiştirilemedi';
       }
     });
   }

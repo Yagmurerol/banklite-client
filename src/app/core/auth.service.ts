@@ -44,8 +44,8 @@ export class AuthService {
   }
 
 
-  changePassword(newPassword: string) {
-    return this.http.post<any>(`${this.base}/api/Auth/change-password`, { newPassword });
+  changePassword(oldPassword: string, newPassword: string) {
+    return this.http.post<any>(`${this.base}/api/Auth/change-password`, { oldPassword, newPassword });
   }
 
   logout() {
