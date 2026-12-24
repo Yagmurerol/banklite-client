@@ -55,7 +55,7 @@
           <div class="cell val">{{ receiptData.toIban }}</div>
 
           <div class="cell key">Tutar</div>
-          <div class="cell val"><b>{{ receiptData.amount | number:'1.2-2' }} TRY</b></div>
+          <div class="cell val"><b>{{ receiptData.amount | number:'1.2-2' }} {{ receiptData.currency || 'TRY' }}</b></div>
         </div>
 
         <div class="row wide" *ngIf="receiptData.description">

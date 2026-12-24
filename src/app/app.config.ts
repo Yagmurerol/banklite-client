@@ -1,12 +1,15 @@
-import { ApplicationConfig } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { provideHttpClient, withInterceptors, withNoXsrfProtection } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
-import { tokenInterceptor } from './core/token.interceptor';
+import { authInterceptor } from './core/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    // Sayfalar düz alan kullanıyor (signal değil); ekranın yenilenmesi için zone.js gerekir
+    provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([tokenInterceptor]))
-  ]
+    // CSRF koruması API'de: SameSite=Strict çerez ve Origin kontrolü
+    provideHttpClient(withInterceptors([authInterceptor]), withNoXsrfProtection()),
+  ],
 };

@@ -1,59 +1,44 @@
-# BankliteClient
+# BankLite Arayüzü
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.0.
+[BankLite API](https://github.com/Yagmurerol/BankLite.Api) için Angular 21 ile yazılmış internet bankacılığı arayüzü.
 
-## Development server
+> Eğitim projesidir. Gerçek para veya gerçek müşteri bilgisiyle kullanmayın.
 
-To start a local development server, run:
+## Sayfalar
 
-```bash
-ng serve
-```
+| Sayfa | İçerik |
+|---|---|
+| Giriş, Kayıt | Kullanıcı adı ve şifre; 2FA açıksa 6 haneli kod |
+| Hesaplarım | Bakiye, IBAN, hesap açma ve kapatma, transfer geçmişi |
+| Transfer | Bilgileri gir, kontrol et, onayla; yüksek tutarda kod istenir |
+| Dekont, Bildirimler | Transfer dekontu ve güvenlik bildirimleri |
+| Ayarlar | Ad soyad, şifre, QR koduyla iki adımlı doğrulama |
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Çalıştırma
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Gerekenler: Node.js 22 ve çalışan [BankLite API](https://github.com/Yagmurerol/BankLite.Api) (`http://localhost:5210`).
 
 ```bash
-ng generate --help
+git clone https://github.com/Yagmurerol/banklite-client.git
+cd banklite-client
+npm ci
+npm start
 ```
 
-## Building
+`http://localhost:4200` adresini Chrome, Edge veya Firefox ile açın. `/api` istekleri `proxy.conf.json` üzerinden API'ye gider.
 
-To build the project run:
+| Komut | Ne yapar |
+|---|---|
+| `npm start` | Geliştirme sunucusu |
+| `npm test` | Birim testleri |
+| `npm run build` | Yayın sürümü (`dist/`) |
 
-```bash
-ng build
-```
+## Güvenlik
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+- Oturum, sunucunun yazdığı `HttpOnly` çerezdedir. Token `localStorage`'a yazılmaz, sayfadaki kod okuyamaz.
+- Sayfa korumaları yalnızca görünüm içindir. Yetkiyi her istekte API kontrol eder.
+- Transfer isteği bir idempotency anahtarı taşır; bağlantı kopup tekrar denense de para iki kez gitmez.
+- 2FA QR kodu tarayıcıda çizilir, gizli anahtar başka bir siteye gönderilmez.
+- `server.ts` içerik güvenlik politikası (CSP) uygular ve sayfanın başka siteye gömülmesini engeller.
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Yayında arayüz ve API aynı alan adından, HTTPS ile sunulmalıdır; `/api` yolu API'ye yönlendirilir. Çerez başka türlü çalışmaz.

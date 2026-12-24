@@ -2,10 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { errorText } from '../../core/api-error';
+import { AuthService } from '../../core/auth.service';
 import {
   AccountsService,
-  Account,
-  ApiAccount,
+  ApiAccount as Account,
   Currency,
 } from '../../core/accounts.service';
 
@@ -23,9 +24,6 @@ export class AccountsManageComponent {
   newCurrency: Currency = 'TRY';
   newName = ''; // UI için opsiyonel (şu an kullanılmıyor)
 
-  // ✅ UI inputlarından gelecek değerler
-  depositAmount = 0;
-
   loading = false;
   busy = false;
   error = '';
@@ -34,7 +32,7 @@ export class AccountsManageComponent {
   // Currency listesi (UI dropdown için)
   currencies: Currency[] = ['TRY', 'USD', 'EUR'];
 
-  constructor(public router: Router, private accSvc: AccountsService) {
+  constructor(public router: Router, private accSvc: AccountsService, private auth: AuthService) {
     this.load();
   }
 
@@ -48,33 +46,21 @@ export class AccountsManageComponent {
     this.msg = '';
   }
 
-  private mapApiAccount(a: ApiAccount): Account {
-    return {
-      id: a.id,
-      currency: a.currency,
-      balance: a.balance ?? 0,
-      iban: a.iban ?? '',
-      isActive: !a.isClosed,
-      name: `Vadesiz ${a.currency}`, // API name dönmüyorsa UI adı üret
-    };
-  }
-
   load() {
     this.loading = true;
     this.error = '';
     this.msg = '';
 
     this.accSvc.myAccounts().subscribe({
-      next: (apiAccounts: ApiAccount[]) => {
-        this.accounts = (apiAccounts ?? []).map((a) => this.mapApiAccount(a));
+      next: (apiAccounts: Account[]) => {
+        this.accounts = apiAccounts;
         this.selected =
           this.accounts.find((x) => x.isActive) ?? this.accounts[0] ?? null;
 
-        // seçili hesap değişince inputları sıfırla
-        this.depositAmount = 0;
       },
-      error: (err: string) => {
-        this.error = err || 'Hesaplar yüklenemedi';
+      error: (err) => {
+        this.error = errorText(err, 'Hesaplar yüklenemedi');
+        this.loading = false;
       },
       complete: () => {
         this.loading = false;
@@ -89,13 +75,14 @@ export class AccountsManageComponent {
     this.msg = '';
     this.busy = true;
 
-    this.accSvc.openAccount(this.newCurrency).subscribe({
-      next: (_created: ApiAccount) => {
+    this.accSvc.openAccount(this.newCurrency, this.newName).subscribe({
+      next: (_created: Account) => {
         this.msg = 'Hesap açıldı';
         this.load();
       },
-      error: (err: string) => {
-        this.error = err || 'Hesap açılamadı';
+      error: (err) => {
+        this.error = errorText(err, 'Hesap açılamadı');
+        this.busy = false;
       },
       complete: () => {
         this.busy = false;
@@ -122,44 +109,9 @@ export class AccountsManageComponent {
         this.msg = 'Hesap kapatıldı';
         this.load();
       },
-      error: (err: string) => {
-        this.error = err || 'Hesap kapatılamadı';
-      },
-      complete: () => {
+      error: (err) => {
+        this.error = errorText(err, 'Hesap kapatılamadı');
         this.busy = false;
-      },
-    });
-  }
-
-  // ✅ UI'dan direk butona basınca çağıracağın wrapper
-  depositSelected() {
-    if (this.busy) return;
-    if (!this.selected) return;
-
-    const amount = Number(this.depositAmount);
-
-    this.error = '';
-    this.msg = '';
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      this.error = 'Lütfen geçerli bir tutar gir (0’dan büyük).';
-      return;
-    }
-
-    if (!this.selected.isActive) {
-      this.error = 'Kapalı hesaba bakiye eklenemez.';
-      return;
-    }
-
-    this.busy = true;
-
-    this.accSvc.sandboxDeposit(this.selected.id, amount).subscribe({
-      next: () => {
-        this.msg = 'Bakiye eklendi';
-        this.load();
-      },
-      error: (err: string) => {
-        this.error = err || 'Deposit başarısız';
       },
       complete: () => {
         this.busy = false;
@@ -178,7 +130,6 @@ export class AccountsManageComponent {
   }
 
   logout(): void {
-    localStorage.removeItem('token');
-    this.router.navigate(['/login']);
+    this.auth.logout();
   }
 }

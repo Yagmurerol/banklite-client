@@ -3,7 +3,8 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { finalize } from 'rxjs';
-import { AuthService } from '../../core/auth.service'; // path sende farklıysa düzelt
+import { errorCode, errorText } from '../../core/api-error';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -15,6 +16,8 @@ import { AuthService } from '../../core/auth.service'; // path sende farklıysa 
 export class LoginComponent {
   username = '';
   password = '';
+  code = '';
+  needsCode = false;
 
   loading = false;
   error = '';
@@ -23,29 +26,26 @@ export class LoginComponent {
 
   submit() {
     if (this.loading) return;
-
     this.error = '';
-    this.loading = true;
 
-    const u = (this.username ?? '').trim();
-    const p = this.password ?? '';
-
-    if (!u || !p) {
-      this.loading = false;
-      this.error = 'Customer ID ve şifre zorunlu';
+    if (!this.username.trim() || !this.password) {
+      this.error = 'Kullanıcı adı ve şifre zorunlu';
       return;
     }
 
+    this.loading = true;
     this.auth
-      .login({ username: u, password: p })
+      .login(this.username.trim(), this.password, this.code)
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: () => {
-          // AuthService login() içinde token localStorage'a yazılıyor
+          this.password = '';
           this.router.navigateByUrl('/accounts');
         },
         error: (err) => {
-          this.error = typeof err === 'string' ? err : 'Giriş başarısız';
+          this.needsCode = this.needsCode || errorCode(err) === 'otp_required';
+          this.code = '';
+          this.error = errorText(err, 'Giriş başarısız');
         },
       });
   }

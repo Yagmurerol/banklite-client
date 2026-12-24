@@ -3,7 +3,8 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { finalize } from 'rxjs';
-import { AuthService } from '../../core/auth.service'; // path farklıysa düzelt
+import { errorText } from '../../core/api-error';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-register',
@@ -14,7 +15,7 @@ import { AuthService } from '../../core/auth.service'; // path farklıysa düzel
 })
 export class RegisterComponent {
   customerId = '';
-  email = '';
+  fullName = '';
   password = '';
   confirmPassword = '';
 
@@ -36,11 +37,11 @@ export class RegisterComponent {
     this.msg = '';
 
     const username = (this.customerId ?? '').trim();
-    const email = (this.email ?? '').trim();
+    const fullName = this.fullName.trim();
     const password = this.password ?? '';
     const confirm = this.confirmPassword ?? '';
 
-    if (!username || !email || !password || !confirm) {
+    if (!username || !fullName || !password || !confirm) {
       this.error = 'Tüm alanlar zorunlu';
       return;
     }
@@ -58,22 +59,14 @@ export class RegisterComponent {
     this.loading = true;
 
     this.auth
-      .register({
-        username,
-        password,
-        fullName: username, // ekranda yok; şimdilik aynı kalsın
-        email,
-      })
+      .register(username, password, fullName)
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: () => {
-          this.msg = 'Kayıt başarılı. Giriş yapabilirsin.';
-          // İstersen direkt login sayfasına at:
-          this.router.navigateByUrl('/login');
+          this.router.navigateByUrl('/accounts');
         },
         error: (err) => {
-          // backend bazen plain text döndürüyor
-          this.error = typeof err === 'string' ? err : 'Kayıt başarısız';
+          this.error = errorText(err, 'Kayıt başarısız');
         },
       });
   }
