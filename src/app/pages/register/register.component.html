@@ -12,39 +12,30 @@
     </div>
 
     <div class="title">Kayıt Ol</div>
-    <div class="subtitle">Customer ID ve e-posta ile hesap oluştur.</div>
+    <div class="subtitle">Kullanıcı adı ve güçlü bir şifreyle hesap oluştur.</div>
 
     <div *ngIf="error" class="alert error">{{ error }}</div>
     <div *ngIf="msg" class="alert ok">{{ msg }}</div>
 
-    <!-- Customer ID -->
-    <label class="field">
-      <span>Customer ID</span>
+        <label class="field">
+      <span>Kullanıcı adı</span>
       <input
         [(ngModel)]="customerId"
         name="customerId"
-        placeholder="Enter your Customer ID"
+        placeholder="Harf, rakam ve alt çizgi"
         autocomplete="username"
         required
       />
     </label>
 
-    <!-- Email -->
     <label class="field">
-      <span>Email</span>
-      <input
-        type="email"
-        [(ngModel)]="email"
-        name="email"
-        placeholder="johnstone@gmail.com"
-        autocomplete="email"
-        required
-      />
+      <span>Ad Soyad</span>
+      <input [(ngModel)]="fullName" name="fullName" placeholder="Adınız Soyadınız" autocomplete="name" maxlength="100" required />
     </label>
 
     <!-- Password -->
     <label class="field">
-      <span>Password</span>
+      <span>Şifre (en az 10 karakter; büyük, küçük harf, rakam, sembol)</span>
       <div class="pass-wrap">
         <input
           [type]="showPassword ? 'text' : 'password'"
@@ -73,7 +64,7 @@
 
     <!-- Confirm Password -->
     <label class="field">
-      <span>Confirm Password</span>
+      <span>Şifre (tekrar)</span>
       <div class="pass-wrap">
         <input
           [type]="showConfirm ? 'text' : 'password'"

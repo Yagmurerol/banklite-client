@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
+import { errorText } from '../../core/api-error';
+import { AuthService } from '../../core/auth.service';
 import { AccountsService, ApiAccount, Currency } from '../../core/accounts.service';
 import { TransfersService } from '../../core/transfers.service';
 import { finalize } from 'rxjs';
@@ -36,6 +38,7 @@ export class AccountsComponent implements OnInit {
     private accountsService: AccountsService,
     private transfersService: TransfersService,
     public router: Router,
+    private auth: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -64,7 +67,6 @@ export class AccountsComponent implements OnInit {
           clearTimeout(timeout);
           this.loading = false;
           this.accounts = data;
-          console.log('Accounts loaded:', data);
           if (data.length > 0) {
             if (!this.selectedId) {
               this.selectedId = data[0].id;
@@ -76,8 +78,7 @@ export class AccountsComponent implements OnInit {
         error: (err) => {
           clearTimeout(timeout);
           this.loading = false;
-          this.error = err || 'Failed to load accounts';
-          console.error('Load accounts error:', err);
+          this.error = errorText(err, 'Hesaplar yüklenemedi');
           this.cdr.detectChanges();
         },
       });
@@ -90,21 +91,6 @@ export class AccountsComponent implements OnInit {
 
   refresh(): void {
     this.loadAccounts();
-  }
-
-  seedData(): void {
-    this.loading = true;
-    this.accountsService.seed().subscribe({
-      next: () => {
-        // Seed başarılı, hesapları yeniden yükle
-        this.loadAccounts();
-      },
-      error: (err) => {
-        this.loading = false;
-        this.error = 'Demo hesaplar oluşturulamadı: ' + (typeof err === 'string' ? err : 'Unknown error');
-        console.error('Seed error:', err);
-      }
-    });
   }
 
   createAccount(): void {
@@ -128,7 +114,7 @@ export class AccountsComponent implements OnInit {
           this.newDeposit = 0;
         },
         error: (err) => {
-          this.error = err || 'Hesap açılamadı';
+          this.error = errorText(err, 'Hesap açılamadı');
         },
       });
   }
@@ -166,7 +152,7 @@ export class AccountsComponent implements OnInit {
           this.loadAccounts();
         },
         error: (err) => {
-          alert('Hata: ' + err);
+          alert(errorText(err, 'Hesap kapatılamadı'));
         },
       });
   }
@@ -195,7 +181,7 @@ export class AccountsComponent implements OnInit {
         this.loadingReceipts = false;
       },
       error: (err) => {
-        console.error('Dekont yüklenemedi:', err);
+        this.error = errorText(err, 'Dekontlar yüklenemedi');
         this.loadingReceipts = false;
       }
     });
@@ -203,10 +189,6 @@ export class AccountsComponent implements OnInit {
 
   viewReceipt(transferId: number): void {
     this.router.navigate(['/receipt', transferId]);
-  }
-
-  goReceipt(): void {
-    this.router.navigate(['/receipt', 1]); // Mock transfer ID
   }
 
   notReady(feature: string): void {
@@ -222,7 +204,6 @@ export class AccountsComponent implements OnInit {
   }
 
   logout(): void {
-    localStorage.removeItem('token');
-    this.router.navigate(['/login']);
+    this.auth.logout();
   }
 }

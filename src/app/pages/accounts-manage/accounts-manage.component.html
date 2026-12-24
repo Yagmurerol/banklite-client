@@ -75,21 +75,6 @@
           Hesabı Kapat
         </button>
 
-        <hr />
-
-        <h3>Sandbox Deposit</h3>
-        <label>Tutar</label>
-        <input
-          type="number"
-          [(ngModel)]="depositAmount"
-          [disabled]="busy || loading || !s.isActive"
-          min="1"
-          placeholder="örn: 100"
-        />
-
-        <button class="btn" type="button" (click)="depositSelected()" [disabled]="busy || loading || !s.isActive">
-          Bakiye Ekle
-        </button>
       </div>
 
       <div class="muted" *ngIf="!selected">

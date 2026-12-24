@@ -1,36 +1,24 @@
 import { Routes } from '@angular/router';
 
+import { authGuard } from './core/auth.guard';
 import { LoginComponent } from './pages/login/login.component';
 import { RegisterComponent } from './pages/register/register.component';
-import { AccountsComponent } from './pages/accounts/accounts.component';
-import { TransferComponent } from './pages/transfer/transfer.component';
-import { ReceiptComponent } from './pages/receipt/receipt.component';
-import { ForgotPasswordComponent } from './pages/forgot-password/forgot-password.component';
-import { AccountsManageComponent } from './pages/accounts-manage/accounts-manage.component';
-import { XssDemoComponent } from './pages/xss-demo/xss-demo.component';
-import { AlertsComponent } from './pages/alerts/alerts.component';
-import { SettingsComponent } from './pages/settings/settings.component';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
-
+  { path: '', pathMatch: 'full', redirectTo: 'accounts' },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-
-  { path: 'accounts', component: AccountsComponent },
-  { path: 'accounts-manage', component: AccountsManageComponent }, // ✅ EKLENDİ
-
-  { path: 'transfer', component: TransferComponent },
-  { path: 'receipt/:transferId', component: ReceiptComponent },
-
-  { path: 'alerts', component: AlertsComponent },
-  { path: 'settings', component: SettingsComponent },
-
-  { path: 'forgot-password', component: ForgotPasswordComponent },
-
-  // Reflected XSS demo (bilerek zayıf)
-  { path: 'xss-demo', component: XssDemoComponent },
-
-  // bilinmeyen route gelirse login'e atsın
-  { path: '**', redirectTo: 'login' }
+  {
+    path: '',
+    canActivate: [authGuard],
+    children: [
+      { path: 'accounts', loadComponent: () => import('./pages/accounts/accounts.component').then((m) => m.AccountsComponent) },
+      { path: 'accounts-manage', loadComponent: () => import('./pages/accounts-manage/accounts-manage.component').then((m) => m.AccountsManageComponent) },
+      { path: 'transfer', loadComponent: () => import('./pages/transfer/transfer.component').then((m) => m.TransferComponent) },
+      { path: 'receipt/:transferId', loadComponent: () => import('./pages/receipt/receipt.component').then((m) => m.ReceiptComponent) },
+      { path: 'alerts', loadComponent: () => import('./pages/alerts/alerts.component').then((m) => m.AlertsComponent) },
+      { path: 'settings', loadComponent: () => import('./pages/settings/settings.component').then((m) => m.SettingsComponent) },
+    ],
+  },
+  { path: '**', redirectTo: 'accounts' },
 ];

@@ -1,44 +1,36 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable, inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+export interface TransferRequest {
+  fromAccountId: number;
+  toIban: string;
+  amount: number;
+  description: string | null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TransfersService {
-  private base = '/api/Transfers';
-  private platformId = inject(PLATFORM_ID);
-  
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
+  private readonly base = '/api/Transfers';
 
-  private authHeaders(): HttpHeaders {
-    const token = this.getToken();
-    let headers = new HttpHeaders().set('Content-Type', 'application/json');
-    if (token) headers = headers.set('Authorization', `Bearer ${token}`);
-    return headers;
-  }
-
-  private getToken(): string | null {
-    if (isPlatformBrowser(this.platformId)) {
-      return localStorage.getItem('token');
-    }
-    return null;
-  }
-
-  initiateHavale(payload: { fromAccountId: number; toIban: string; amount: number }) {
-    return this.http.post<any>(`${this.base}/initiate`, payload, { headers: this.authHeaders() });
-  }
-
-  initiateEft(payload: { fromAccountId: number; toIban: string; amount: number }) {
-    return this.http.post<any>(`${this.base}/initiate`, payload, { headers: this.authHeaders() });
-  }
-
-  confirm2fa(payload: { transferId: number; otpCode?: string }) {
-    return this.http.post<any>(`${this.base}/${payload.transferId}/confirm`, 
-      { otpCode: payload.otpCode ?? null }, 
-      { headers: this.authHeaders() }
+  /** Aynı anahtarla tekrar gönderilen istek ikinci bir transfer oluşturmaz. */
+  initiate(req: TransferRequest, idempotencyKey: string) {
+    return this.http.post<{ transferId: number; otpRequired: boolean; status: string }>(
+      `${this.base}/initiate`,
+      req,
+      { headers: { 'X-Idempotency-Key': idempotencyKey } },
     );
   }
 
-  list() {
-    return this.http.get<any[]>(this.base, { headers: this.authHeaders() });
+  confirm(transferId: number, otpCode?: string) {
+    return this.http.post<{ transferId: number; status: string }>(
+      `${this.base}/${transferId}/confirm`,
+      { otpCode: otpCode || null },
+    );
+  }
+
+  list(): Observable<any[]> {
+    return this.http.get<any[]>(this.base);
   }
 }

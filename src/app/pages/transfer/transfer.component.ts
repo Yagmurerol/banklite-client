@@ -2,9 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AccountsService } from '../../core/accounts.service';
+import { finalize, timeout } from 'rxjs';
+import { AccountsService, ApiAccount } from '../../core/accounts.service';
+import { errorCode, errorText } from '../../core/api-error';
+import { AuthService } from '../../core/auth.service';
 import { BeneficiariesService, Beneficiary } from '../../core/beneficiaries.service';
-import { TransfersService } from '../../core/transfers.service';
+import { TransferRequest, TransfersService } from '../../core/transfers.service';
 
 @Component({
   selector: 'app-transfer',
@@ -14,68 +17,50 @@ import { TransfersService } from '../../core/transfers.service';
   styleUrls: ['./transfer.component.scss'],
 })
 export class TransferComponent {
-  accounts: any[] = [];
+  accounts: ApiAccount[] = [];
   beneficiaries: Beneficiary[] = [];
   fromAccountId: number | null = null;
 
   type: 'Havale' | 'EFT' = 'Havale';
-  toName = '';
   toIban = '';
   amount: number | null = null;
   description = '';
 
-  // 2FA
   transferId: number | null = null;
-  challengeId: number | null = null;
-  otpFromApi = '';
+  needsCode = false;
+  needsTwoFactorSetup = false;
   codeInput = '';
+  completed = false;
 
-  // Receipt
-  receiptNo = '';
-
-  msg = '';
   error = '';
   loading = false;
+
+  // İstek yanıtsız kalırsa aynı bilgilerle tekrar denemek ikinci bir transfer açmaz
+  private idempotencyKey = '';
+  private lastRequest = '';
 
   constructor(
     private accSvc: AccountsService,
     private benSvc: BeneficiariesService,
     private trSvc: TransfersService,
-        public router: Router,
-    private route: ActivatedRoute
+    private auth: AuthService,
+    public router: Router,
+    private route: ActivatedRoute,
   ) {
-    // URL query paramları (type/from)
-    this.route.queryParamMap.subscribe((qp) => {
-      const t = (qp.get('type') || '').toLowerCase();
-      const f = qp.get('from');
+    this.type = this.route.snapshot.queryParamMap.get('type')?.toLowerCase() === 'eft' ? 'EFT' : 'Havale';
 
-      if (t === 'eft') this.type = 'EFT';
-      if (t === 'havale') this.type = 'Havale';
-
-      const n = f ? Number(f) : NaN;
-      if (Number.isFinite(n)) this.fromAccountId = n;
-    });
-
-    // hesapları yükle
     this.accSvc.myAccounts().subscribe({
-      next: (res: any[]) => {
-        this.accounts = res;
-        if (res.length && !this.fromAccountId) this.fromAccountId = res[0].id;
-      },
-      error: () => {
-        this.error = 'Could not load accounts. Login first.';
-      },
-    });
-
-    // Kayıtlı kişileri yükle
-    this.benSvc.list().subscribe({
       next: (res) => {
-        this.beneficiaries = res;
+        this.accounts = res.filter((a) => a.isActive);
+        this.fromAccountId = this.accounts[0]?.id ?? null;
       },
-      error: () => {
-        // Hata sessiz (opsiyonel)
-      }
+      error: (err) => (this.error = errorText(err, 'Hesaplar yüklenemedi')),
     });
+    this.benSvc.list().subscribe({ next: (res) => (this.beneficiaries = res), error: () => {} });
+  }
+
+  get currency(): string {
+    return this.accounts.find((a) => a.id === this.fromAccountId)?.currency ?? '';
   }
 
   back(): void {
@@ -83,137 +68,93 @@ export class TransferComponent {
   }
 
   selectBeneficiary(ben: Beneficiary): void {
-    this.toName = ben.name;
     this.toIban = ben.iban;
   }
 
   fillAllBalance(): void {
-    const acc = this.accounts.find((a) => a.id === this.fromAccountId);
-    const bal = acc?.balance ?? acc?.currentBalance ?? null;
-    if (bal != null) this.amount = Number(bal);
+    this.amount = this.accounts.find((a) => a.id === this.fromAccountId)?.balance ?? this.amount;
   }
 
-  initiate = (): void => {
-    this.msg = '';
+  initiate(): void {
+    if (this.loading) return;
     this.error = '';
-    this.transferId = null;
-    this.challengeId = null;
-    this.otpFromApi = '';
-    this.codeInput = '';
-    this.receiptNo = '';
 
     if (!this.fromAccountId) {
       this.error = 'Gönderen hesap seç.';
       return;
     }
-
-    if (!this.toIban || this.toIban.trim().length < 10) {
-      this.error = 'Geçerli IBAN gir.';
+    const toIban = this.toIban.replace(/\s/g, '').toUpperCase();
+    if (!/^TR\d{24}$/.test(toIban)) {
+      this.error = 'IBAN, TR ve 24 rakamdan oluşmalı.';
       return;
     }
-
-    if (this.amount == null || this.amount <= 0) {
+    if (!this.amount || this.amount <= 0) {
       this.error = 'Tutar gir.';
       return;
     }
 
-    const payload: any = {
+    const request: TransferRequest = {
       fromAccountId: this.fromAccountId,
-      toIban: this.toIban,
+      toIban,
       amount: this.amount,
-      // toName: this.toName,
-      // description: this.description,
+      description: this.description.trim() || null,
     };
-
-    this.loading = true;
-
-    const timeout = setTimeout(() => {
-      this.loading = false;
-      this.error = 'İşlem zaman aşımına uğradı. Lütfen tekrar deneyin.';
-    }, 15000); // 15 saniye timeout
-
-    const req =
-      this.type === 'Havale'
-        ? this.trSvc.initiateHavale(payload)
-        : this.trSvc.initiateEft(payload);
-
-    req.subscribe({
-      next: (res: any) => {
-        clearTimeout(timeout);
-        this.loading = false;
-        this.transferId = res.transferId;
-        this.otpFromApi = res.otpDevHint || res.otpHint || ''; // sandbox OTP
-        
-        if (res.otpRequired) {
-          this.msg = '2FA gerekli. OTP kodunu gir ve Onayla.';
-        } else {
-          // OTP gerekmiyor ama para ancak onay isteğiyle aktarılır
-          this.complete();
-        }
-      },
-      error: (err: any) => {
-        clearTimeout(timeout);
-        this.loading = false;
-        this.error = err?.error?.error || 'Transfer başlatılamadı';
-      },
-    });
-  };
-
-  confirm = (): void => {
-    this.msg = '';
-    this.error = '';
-
-    if (!this.transferId) {
-      this.error = 'Transfer ID bulunamadı.';
-      return;
+    const fingerprint = JSON.stringify(request);
+    if (fingerprint !== this.lastRequest) {
+      this.lastRequest = fingerprint;
+      this.idempotencyKey = crypto.randomUUID();
     }
 
-    if (!this.codeInput) {
-      this.error = 'OTP gir.';
-      return;
-    }
-
-    this.complete(this.codeInput);
-  };
-
-  private complete(otpCode?: string): void {
-    if (!this.transferId) return;
-
     this.loading = true;
-
-    const timeout = setTimeout(() => {
-      this.loading = false;
-      this.error = 'Onay zaman aşımına uğradı. Lütfen tekrar deneyin.';
-    }, 15000); // 15 saniye timeout
-
     this.trSvc
-      .confirm2fa({ transferId: this.transferId, otpCode })
+      .initiate(request, this.idempotencyKey)
+      .pipe(timeout(15000), finalize(() => (this.loading = false)))
       .subscribe({
-        next: (res: any) => {
-          clearTimeout(timeout);
-          this.loading = false;
-          
-          // Dekont bilgisi
-          const now = new Date();
-          this.receiptNo = `RCPT-${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}-${this.transferId?.toString().padStart(6,'0')}`;
-          
-          this.msg = '✅ Transfer başarıyla gönderildi!';
-          
-          // 2 saniye sonra dekont sayfasına yönlendir
-          setTimeout(() => {
-            this.router.navigateByUrl(`/receipt/${this.transferId}`);
-          }, 2000);
+        next: (res) => {
+          this.transferId = res.transferId;
+          this.needsCode = res.otpRequired;
+          this.codeInput = '';
         },
-        error: (err: any) => {
-          clearTimeout(timeout);
-          this.loading = false;
-          this.error = err?.error?.error || 'Transfer onaylanamadı';
+        error: (err) => (this.error = errorText(err, 'Transfer başlatılamadı')),
+      });
+  }
+
+  confirm(): void {
+    if (this.loading || !this.transferId) return;
+    this.error = '';
+    if (this.needsCode && !/^\d{6}$/.test(this.codeInput)) {
+      this.error = 'Doğrulama uygulamanızdaki 6 haneli kodu girin.';
+      return;
+    }
+
+    this.loading = true;
+    this.trSvc
+      .confirm(this.transferId, this.codeInput)
+      .pipe(timeout(15000), finalize(() => (this.loading = false)))
+      .subscribe({
+        next: () => {
+          this.completed = true;
+          this.lastRequest = '';
+        },
+        error: (err) => {
+          this.codeInput = '';
+          this.needsCode = this.needsCode || errorCode(err) === 'otp_required';
+          this.needsTwoFactorSetup = errorCode(err) === '2fa_setup_required';
+          this.error = errorText(err, 'Onay sonucu alınamadı. Hesap hareketlerinizi kontrol edin.');
         },
       });
   }
 
+  cancel(): void {
+    this.transferId = null;
+    this.needsCode = false;
+    this.needsTwoFactorSetup = false;
+    this.codeInput = '';
+    this.error = '';
+    this.lastRequest = '';
+  }
+
   logout(): void {
-    localStorage.removeItem('token');
-    this.router.navigate(['/login']);
+    this.auth.logout();
   }
 }

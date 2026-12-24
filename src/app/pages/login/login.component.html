@@ -16,39 +16,50 @@
       <!-- ✅ Form içinde davranış / enter ile submit için: -->
       <form (ngSubmit)="submit()" novalidate>
         <label class="field">
-          <span>Customer ID</span>
+          <span>Kullanıcı adı</span>
           <input
             [(ngModel)]="username"
             name="username"
-            placeholder="Enter your Customer ID"
-            maxlength="7"
+            placeholder="Kullanıcı adınız"
+            maxlength="50"
             autocomplete="username"
             required
           />
         </label>
 
         <label class="field">
-          <span>Password</span>
+          <span>Şifre</span>
           <input
             [(ngModel)]="password"
             name="password"
             type="password"
-            placeholder="Enter your password"
-            maxlength="64"
+            placeholder="Şifreniz"
+            maxlength="128"
             autocomplete="current-password"
             required
           />
         </label>
 
+        <label class="field" *ngIf="needsCode">
+          <span>Doğrulama kodu</span>
+          <input
+            [(ngModel)]="code"
+            name="code"
+            inputmode="numeric"
+            maxlength="6"
+            placeholder="6 haneli kod"
+            autocomplete="one-time-code"
+          />
+        </label>
+
         <!-- ✅ type=submit: enter'a basınca da çalışır -->
         <button class="btn" type="submit" [disabled]="loading">
-          {{ loading ? 'Signing in...' : 'Login' }}
+          {{ loading ? 'Giriş yapılıyor...' : 'Giriş Yap' }}
         </button>
       </form>
 
       <div class="links">
-        <a routerLink="/register">Create account</a>
-        <a routerLink="/forgot">Forgot password?</a>
+        <a routerLink="/register">Hesap oluştur</a>
       </div>
     </div>
 
@@ -56,8 +67,8 @@
     <div class="hero">
       <div class="hero-ring"></div>
       <div class="hero-content">
-        <div class="hero-title">Welcome</div>
-        <div class="hero-sub">Simple • Secure • Innovative</div>
+        <div class="hero-title">Hoş geldiniz</div>
+        <div class="hero-sub">Basit • Güvenli</div>
 
         <div class="big-icon">
           <div class="bank-badge">BANK</div>

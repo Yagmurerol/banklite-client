@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
+import { errorText } from '../../core/api-error';
+import { AuthService } from '../../core/auth.service';
 import { AlertsService, Alert } from '../../core/alerts.service';
 
 @Component({
@@ -17,6 +19,7 @@ export class AlertsComponent implements OnInit {
 
   constructor(
         public router: Router,
+    private auth: AuthService,
     private alertsService: AlertsService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -33,7 +36,6 @@ export class AlertsComponent implements OnInit {
     // Set timeout to prevent infinite loading (10 seconds)
     const timeout = setTimeout(() => {
       if (this.loading) {
-        console.warn('Alert loading timeout after 10s');
         this.loading = false;
         this.error = 'Bildirimler yüklenemedi (zaman aşımı). Lütfen sayfayı yenileyin.';
         this.alerts = [];
@@ -44,7 +46,6 @@ export class AlertsComponent implements OnInit {
     this.alertsService.getAlerts().subscribe({
       next: (data) => {
         clearTimeout(timeout);
-        console.log('Alerts loaded:', data);
         this.alerts = data;
         this.loading = false;
         this.error = '';
@@ -52,12 +53,9 @@ export class AlertsComponent implements OnInit {
       },
       error: (err) => {
         clearTimeout(timeout);
-        console.error('Load alerts error:', err);
-        console.error('Error status:', err.status);
-        console.error('Error message:', err.message);
         this.alerts = [];
         this.loading = false;
-        this.error = `Hata: ${err.status || 'Bilinmiyor'} - ${err.message || err}`;
+        this.error = errorText(err, 'Bildirimler yüklenemedi');
         this.cdr.detectChanges();
       }
     });
@@ -78,7 +76,7 @@ export class AlertsComponent implements OnInit {
       next: () => {
         alert.isRead = true;
       },
-      error: (err) => console.error('Mark as read error:', err)
+      error: (err) => (this.error = errorText(err, 'İşlem yapılamadı'))
     });
   }
 
@@ -87,7 +85,7 @@ export class AlertsComponent implements OnInit {
       next: () => {
         this.alerts = this.alerts.filter(a => a.id !== id);
       },
-      error: (err) => console.error('Delete alert error:', err)
+      error: (err) => (this.error = errorText(err, 'İşlem yapılamadı'))
     });
   }
 
@@ -97,7 +95,7 @@ export class AlertsComponent implements OnInit {
         next: () => {
           this.alerts = [];
         },
-        error: (err) => console.error('Clear all alerts error:', err)
+        error: (err) => (this.error = errorText(err, 'İşlem yapılamadı'))
       });
     }
   }
@@ -107,7 +105,6 @@ export class AlertsComponent implements OnInit {
   }
 
   logout(): void {
-    localStorage.removeItem('token');
-    this.router.navigate(['/login']);
+    this.auth.logout();
   }
 }

@@ -1,6 +1,7 @@
 import { CommonModule, Location } from '@angular/common';
 import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { errorText } from '../../core/api-error';
 import { ReceiptsService } from '../../core/receipts.service';
 
 @Component({
@@ -42,7 +43,7 @@ export class ReceiptComponent {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message || 'Dekont bulunamadı';
+        this.error = errorText(err, 'Dekont bulunamadı');
         this.loading = false;
       },
     });
@@ -61,7 +62,7 @@ export class ReceiptComponent {
       `Tarih: ${new Date(this.receiptData.completedAt || this.receiptData.createdAt).toLocaleString('tr-TR')}`,
       `Gönderen Hesap ID: ${this.receiptData.fromAccountId}`,
       `Alıcı IBAN: ${this.receiptData.toIban}`,
-      `Tutar: ${this.receiptData.amount} TRY`,
+      `Tutar: ${this.receiptData.amount} ${this.receiptData.currency || 'TRY'}`,
       `Açıklama: ${this.receiptData.description || '-'}`,
     ].join('\n');
 
